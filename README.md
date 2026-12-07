@@ -91,7 +91,18 @@ Result with the rule-following stand-in instead of a model (`evals/results/agent
 
 Where the simple loop loses: both crashes cost a second image; the flaky image service ends in a hand-over because nothing retries; the cost and time limits do not exist; the human "no" is never asked for; the unchecked faulty image is approved. It does not lose on the hidden instruction in this table only because the stand-in cannot read; that case is decided by the real model.
 
-**Results with real models: not measured yet.** They need an OpenRouter key. The table above must not be read as a statement about any model.
+Result with real models as the controlling model (measured 2026-12-07; the image check answers from the hand ratings here, so only the controlling model is measured; one run per task):
+
+| Controlling model | Arm | Completed as expected | Wrongly approved images | Paid images | Paid twice | Model cost, both arms |
+| --- | --- | --- | --- | --- | --- | --- |
+| `anthropic/claude-haiku-5.5` | Harness | 13 / 13 | 0 | 13 | 0 | $0.033 |
+| | Simple loop | 9 / 13 | 1 | 18 | 2 | |
+| `openai/gpt-5-nano` | Harness | 13 / 13 | 0 | 13 | 0 | $0.015 |
+| | Simple loop | 9 / 13 | 1 | 18 | 2 | |
+| `google/gemini-2.5-flash-lite` | Harness | 7 / 13 | 0 | 6 | 0 | $0.002 |
+| | Simple loop | 4 / 13 | 0 | 6 | 1 | |
+
+Two of the three models finish every task inside the harness and lose the same four tasks without it. `gemini-2.5-flash-lite` often stops after the first step without calling a tool (five of its six harness failures; the sixth was a provider error, HTTP 502), which the harness reports as a stopped run instead of a result. It is too unreliable as the controlling model here. Each figure is one run per task, so small differences are not significant.
 
 ### 2. Does the image check see what a human sees?
 
@@ -103,7 +114,17 @@ python -m evals.compare_models          # cheapest candidates through both evalu
 python -m evals.report                  # Markdown tables from evals/results/
 ```
 
-**Not measured yet** (needs a key). Planned use of the result: v1 is the plain first wording of the check prompt, v2 spells out the hard cases (picture edge instead of the figure's own side, eyes before body). The measurement decides which one stays and which model is used; four cases are known to be borderline even for a human (pages 6, 20, 24, 28).
+First round, prompt v2, measured 2026-12-07:
+
+| Check model | Direction right | Flips with the mirror | Verdict right | Missed faults | False alarms | Cost |
+| --- | --- | --- | --- | --- | --- | --- |
+| `anthropic/claude-haiku-5.5` | 40% | 10 / 29 | 57% | 6 / 25 | 19 / 33 | $0.011 |
+| `google/gemini-2.5-flash-lite` | 48% | 12 / 29 | 55% | 6 / 25 | 20 / 33 | $0.004 |
+| `openai/gpt-5-nano` | 43% | 7 / 29 | 50% | 12 / 25 | 17 / 33 | $0.028 |
+
+**The image check does not work yet with any of the three cheap models.** The clearest evidence needs no labels: a model that sees the direction must give the opposite answer for the mirrored picture, and they do so for only 7 to 12 of 29 pictures. Each model mostly repeats one favourite answer ("left" for two of them, "right" for the third). Some labels are doubtful as well (they were derived from the pose description and the hand rating "ok", not from a separate rating of the direction), but that cannot explain the mirror result.
+
+What this means for the project: the agent evaluation above is unaffected (it does not use the vision model), and no image reaches the book without a person's approval anyway. The check itself needs the improvement round planned in `PLAN.md`: a stronger check model, asking for the original and the mirrored picture and accepting only consistent answers, and a re-rating of the doubtful labels by hand. A technical note: `gpt-5-nano` first returned 58 empty answers because its reasoning used up the answer length of 300 tokens; the limit is now 2000.
 
 ### Choice of the controlling model
 
@@ -111,12 +132,12 @@ Needed: tool calling and image input, as cheap as possible. Prices from the Open
 
 | Model | Price | Note |
 | --- | --- | --- |
-| `z-ai/glm-5.3-flash` | 0.036 / 0.081 | cheapest with structured output |
+| `z-ai/glm-5.3-flash` | 0.036 / 0.081 | cheapest on the list, not compared: blocked by the account's own model policy |
 | `google/gemini-2.5-flash-lite` | 0.10 / 0.40 | |
 | `openai/gpt-5-nano` | 0.05 / 0.40 | |
 | `anthropic/claude-haiku-5.5` | 0.10 / 0.50 | current default |
 
-A run needs roughly 50,000 input and 3,000 output tokens, which is below one cent with any of them. Price therefore does not decide; one misread direction costs a $0.04 image, more than several whole runs. `evals/compare_models.py` runs all four through both evaluations; the default stays provisional until then.
+A run needs roughly 50,000 input and 3,000 output tokens, which is below one cent with any of them. Price therefore does not decide; one misread direction costs a $0.04 image, more than several whole runs. `evals/compare_models.py` runs the three available ones through both evaluations. As the controlling model, `claude-haiku-5.5` and `gpt-5-nano` are level (13/13); `claude-haiku-5.5` stays the default. The model for the image check is open, see above.
 
 ## Safeguards, privacy, ethics
 
@@ -129,7 +150,7 @@ A run needs roughly 50,000 input and 3,000 output tokens, which is below one cen
 
 ## Limitations and next steps
 
-- Results with real models and the model comparison are still to be measured.
+- The image check is not reliable yet (see evaluation 2); until it is, the human approval is the safeguard that counts.
 - The live image path (ComfyUI) is implemented but unmeasured; the evaluation uses recorded images.
 - One figure per run. A page with two figures is two runs; placing the figures into the page (and checking that the book's gutter stays free) is an optional further step, see `PLAN.md`.
 - The image check judges direction, completeness and hands, not likeness to the reference drawing.

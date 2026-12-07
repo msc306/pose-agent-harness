@@ -55,7 +55,7 @@ def cases(tmp: Path) -> list[dict[str, Any]]:
 
 
 def evaluate(model_name: str, prompt_version: str, budget: float, tmp: Path) -> dict[str, Any]:
-    checker = VisionChecker(OpenRouterModel(model_name, max_tokens=300), prompt_version=prompt_version)
+    checker = VisionChecker(OpenRouterModel(model_name, max_tokens=2000), prompt_version=prompt_version)
     meter, rows = Meter(), []
     for case in cases(tmp):
         if meter.usd >= budget:

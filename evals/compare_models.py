@@ -12,7 +12,7 @@ import argparse
 import subprocess
 import sys
 
-CANDIDATES = ["z-ai/glm-5.3-flash", "google/gemini-2.5-flash-lite", "openai/gpt-5-nano", "anthropic/claude-haiku-5.5"]
+CANDIDATES = ["google/gemini-2.5-flash-lite", "openai/gpt-5-nano", "anthropic/claude-haiku-5.5"]
 
 
 def main() -> int:

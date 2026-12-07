@@ -99,7 +99,7 @@ def make_checker(kind: str | None = None) -> Checker:
     kind = kind or os.environ.get("POSES_CHECKER", "vision")
     if kind == "recorded":
         return recorded_checker()
-    return VisionChecker(OpenRouterModel(os.environ.get("HARNESS_CHECK_MODEL", DEFAULT_MODEL), max_tokens=300))
+    return VisionChecker(OpenRouterModel(os.environ.get("HARNESS_CHECK_MODEL", DEFAULT_MODEL), max_tokens=2000))
 
 
 def settings_from_env(*, checker: str | None = None, backend: str | None = None) -> PoseSettings:
