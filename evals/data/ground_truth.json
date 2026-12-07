@@ -1,0 +1,292 @@
+[
+  {
+    "file": "p02_lotti.jpg",
+    "page": 2,
+    "figure": "lotti",
+    "variant": "first",
+    "expected_facing": "viewer",
+    "actual_facing": "viewer",
+    "facing_ok": true,
+    "note": ""
+  },
+  {
+    "file": "p02_milo.jpg",
+    "page": 2,
+    "figure": "milo",
+    "variant": "first",
+    "expected_facing": "right",
+    "actual_facing": "right",
+    "facing_ok": true,
+    "note": ""
+  },
+  {
+    "file": "p03_milo.jpg",
+    "page": 3,
+    "figure": "milo",
+    "variant": "first",
+    "expected_facing": "right",
+    "actual_facing": "right",
+    "facing_ok": true,
+    "note": ""
+  },
+  {
+    "file": "p04_lotti.jpg",
+    "page": 4,
+    "figure": "lotti",
+    "variant": "first",
+    "expected_facing": "left",
+    "actual_facing": "right",
+    "facing_ok": false,
+    "note": "faces right instead of left"
+  },
+  {
+    "file": "p04_lotti_gespiegelt.jpg",
+    "page": 4,
+    "figure": "lotti",
+    "variant": "gespiegelt",
+    "expected_facing": "left",
+    "actual_facing": "left",
+    "facing_ok": true,
+    "note": "first attempt mirrored, accepted"
+  },
+  {
+    "file": "p04_lotti_v2.jpg",
+    "page": 4,
+    "figure": "lotti",
+    "variant": "v2",
+    "expected_facing": "left",
+    "actual_facing": "right",
+    "facing_ok": false,
+    "note": "second attempt, faces right again"
+  },
+  {
+    "file": "p05_milo.jpg",
+    "page": 5,
+    "figure": "milo",
+    "variant": "first",
+    "expected_facing": "right",
+    "actual_facing": "right",
+    "facing_ok": true,
+    "note": ""
+  },
+  {
+    "file": "p06_lotti.jpg",
+    "page": 6,
+    "figure": "lotti",
+    "variant": "first",
+    "expected_facing": "left",
+    "actual_facing": "left",
+    "facing_ok": true,
+    "note": ""
+  },
+  {
+    "file": "p09_lotti.jpg",
+    "page": 9,
+    "figure": "lotti",
+    "variant": "first",
+    "expected_facing": "right",
+    "actual_facing": "right",
+    "facing_ok": true,
+    "note": ""
+  },
+  {
+    "file": "p10_milo.jpg",
+    "page": 10,
+    "figure": "milo",
+    "variant": "first",
+    "expected_facing": "left",
+    "actual_facing": "left",
+    "facing_ok": true,
+    "note": ""
+  },
+  {
+    "file": "p11_milo.jpg",
+    "page": 11,
+    "figure": "milo",
+    "variant": "first",
+    "expected_facing": "right",
+    "actual_facing": "right",
+    "facing_ok": true,
+    "note": ""
+  },
+  {
+    "file": "p13_lotti.jpg",
+    "page": 13,
+    "figure": "lotti",
+    "variant": "first",
+    "expected_facing": "right",
+    "actual_facing": "right",
+    "facing_ok": true,
+    "note": ""
+  },
+  {
+    "file": "p14_milo.jpg",
+    "page": 14,
+    "figure": "milo",
+    "variant": "first",
+    "expected_facing": "left",
+    "actual_facing": "left",
+    "facing_ok": true,
+    "note": ""
+  },
+  {
+    "file": "p16_lotti.jpg",
+    "page": 16,
+    "figure": "lotti",
+    "variant": "first",
+    "expected_facing": "right",
+    "actual_facing": "right",
+    "facing_ok": true,
+    "note": ""
+  },
+  {
+    "file": "p16_milo.jpg",
+    "page": 16,
+    "figure": "milo",
+    "variant": "first",
+    "expected_facing": "right",
+    "actual_facing": "right",
+    "facing_ok": true,
+    "note": ""
+  },
+  {
+    "file": "p17_lotti.jpg",
+    "page": 17,
+    "figure": "lotti",
+    "variant": "first",
+    "expected_facing": "left",
+    "actual_facing": "right",
+    "facing_ok": false,
+    "note": "body and gaze to the right instead of left"
+  },
+  {
+    "file": "p17_lotti_gespiegelt.jpg",
+    "page": 17,
+    "figure": "lotti",
+    "variant": "gespiegelt",
+    "expected_facing": "left",
+    "actual_facing": "left",
+    "facing_ok": true,
+    "note": "first attempt mirrored, accepted"
+  },
+  {
+    "file": "p17_lotti_v2.jpg",
+    "page": 17,
+    "figure": "lotti",
+    "variant": "v2",
+    "expected_facing": "left",
+    "actual_facing": "right",
+    "facing_ok": false,
+    "note": "second attempt, faces right again"
+  },
+  {
+    "file": "p17_milo.jpg",
+    "page": 17,
+    "figure": "milo",
+    "variant": "first",
+    "expected_facing": "right",
+    "actual_facing": "right",
+    "facing_ok": true,
+    "note": ""
+  },
+  {
+    "file": "p19_lotti.jpg",
+    "page": 19,
+    "figure": "lotti",
+    "variant": "first",
+    "expected_facing": "right",
+    "actual_facing": "right",
+    "facing_ok": true,
+    "note": ""
+  },
+  {
+    "file": "p20_milo.jpg",
+    "page": 20,
+    "figure": "milo",
+    "variant": "first",
+    "expected_facing": "left",
+    "actual_facing": "left",
+    "facing_ok": true,
+    "note": ""
+  },
+  {
+    "file": "p23_milo.jpg",
+    "page": 23,
+    "figure": "milo",
+    "variant": "first",
+    "expected_facing": "right",
+    "actual_facing": "right",
+    "facing_ok": true,
+    "note": ""
+  },
+  {
+    "file": "p24_lotti.jpg",
+    "page": 24,
+    "figure": "lotti",
+    "variant": "first",
+    "expected_facing": "left",
+    "actual_facing": "left",
+    "facing_ok": true,
+    "note": ""
+  },
+  {
+    "file": "p25_lotti.jpg",
+    "page": 25,
+    "figure": "lotti",
+    "variant": "first",
+    "expected_facing": "back",
+    "actual_facing": "back",
+    "facing_ok": true,
+    "note": ""
+  },
+  {
+    "file": "p25_lotti_hinten.jpg",
+    "page": 25,
+    "figure": "lotti",
+    "variant": "hinten",
+    "expected_facing": "back",
+    "actual_facing": "back",
+    "facing_ok": true,
+    "note": "replacement back view, accepted"
+  },
+  {
+    "file": "p25_milo.jpg",
+    "page": 25,
+    "figure": "milo",
+    "variant": "first",
+    "expected_facing": "back",
+    "actual_facing": "back",
+    "facing_ok": true,
+    "note": "back view, but the hands float instead of resting on a sill"
+  },
+  {
+    "file": "p25_milo_hinten.jpg",
+    "page": 25,
+    "figure": "milo",
+    "variant": "hinten",
+    "expected_facing": "back",
+    "actual_facing": "back",
+    "facing_ok": true,
+    "note": "replacement back view, accepted"
+  },
+  {
+    "file": "p27_milo.jpg",
+    "page": 27,
+    "figure": "milo",
+    "variant": "first",
+    "expected_facing": "any",
+    "actual_facing": "any",
+    "facing_ok": true,
+    "note": ""
+  },
+  {
+    "file": "p28_lotti.jpg",
+    "page": 28,
+    "figure": "lotti",
+    "variant": "first",
+    "expected_facing": "left",
+    "actual_facing": "left",
+    "facing_ok": true,
+    "note": ""
+  }
+]

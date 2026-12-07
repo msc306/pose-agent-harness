@@ -1,0 +1,278 @@
+{
+  "source": "picture book project ml-sparen-01 (own illustrations, figures Milo and Lotti)",
+  "settings": {
+    "model": "gpt-image-2",
+    "quality": "medium",
+    "size": "1024x1024",
+    "moderation": "low",
+    "n": 1
+  },
+  "intro": {
+    "milo": "Create a full-body illustration of Milo alone on a pure white background (#FFFFFF). Use the attached reference image to preserve the same character and illustration style: his round dark curly afro, warm brown skin, large brown eyes, rosy cheeks, orange T-shirt, blue jeans, and yellow rain boots. Keep his face, proportions and soft hand-painted children's book style exactly as in the reference. Leave out the backpack.",
+    "lotti": "Create a full-body illustration of Lotti alone on a pure white background (#FFFFFF). Use the attached reference image to preserve the same character and illustration style: her long wavy golden-blonde hair, fair skin with rosy cheeks, large blue eyes, blue-and-white striped T-shirt, red denim overall shorts with white rolled-up cuffs, and yellow sandals. Keep her face, proportions and soft hand-painted children's book style exactly as in the reference."
+  },
+  "outro": "Center {name} in the square image. Show {pron} from the top of {poss} hair to the soles of {poss} shoes, with white space around the entire silhouette. Keep the background uniformly pure white. No scenery, ground line, cast shadow, other characters, or text.{props}",
+  "references": {
+    "milo": "references/milo.png",
+    "lotti": "references/lotti.png"
+  },
+  "poses": [
+    {
+      "page": 2,
+      "figure": "milo",
+      "scene": "G1 Titel-DS: Das Wasser, das wegläuft",
+      "pose": "Milo stands upright and laughs proudly. His body is turned slightly toward the right side of the image and he looks to the right, toward a friend standing beside him. He holds both muddy hands up at chest height with the palms facing forward, elbows bent, fingers spread, showing off the mud. The hands stay away from his face. Each hand has four fingers and one thumb.\n\nThe mud is only on his hands: thick, wet, warm brown mud covering the palms and fingers, with a few drips at the wrists. His T-shirt and jeans stay clean.",
+      "props": "",
+      "expected_facing": "right"
+    },
+    {
+      "page": 2,
+      "figure": "lotti",
+      "scene": "G1 Titel-DS: Das Wasser, das wegläuft",
+      "pose": "Lotti stands upright and laughs cheerfully, looking at the viewer with her head tilted slightly toward the left side of the image. In her right hand she holds a small green metal watering can by its handle, hanging relaxed beside her leg. Her left hand rests on her hip. Each visible hand has four fingers and one thumb.",
+      "props": " The only object is the small green watering can she holds.",
+      "expected_facing": "viewer"
+    },
+    {
+      "page": 3,
+      "figure": "milo",
+      "scene": "G1 DS 1: Garten, Matschburg",
+      "pose": "Milo kneels on both knees, seen from a slight three-quarter view facing the right side of the image. He leans forward a little and pats an invisible mud castle in front of him with both hands at knee height, palms facing down. He laughs with his mouth open and looks to the right, toward his friend. Each hand has four fingers and one thumb.\n\nBoth hands are covered in thick, wet, warm brown mud up to the wrists. There are a few small mud spots on the knees of his jeans. His T-shirt stays clean. The mud castle itself is not shown.",
+      "props": "",
+      "expected_facing": "right"
+    },
+    {
+      "page": 4,
+      "figure": "lotti",
+      "scene": "G1 DS 1: Garten, Matschburg",
+      "pose": "Lotti kneels on both knees, seen from a slight three-quarter view facing the left side of the image. She holds both muddy hands up in front of her chest with the palms facing forward and the fingers spread, and makes a funny, slightly disgusted but happy face, giggling. She looks to the left, toward her friend. Each hand has four fingers and one thumb.\n\nBoth hands are covered in thick, wet, warm brown mud up to the wrists, with a few drips. There are small mud spots on her knees. Her T-shirt and overall stay clean.\n\nImportant: her whole body, head and eyes are turned toward the LEFT edge of the image. Her pupils look to the left side of the picture, not at the viewer and not to the right.",
+      "props": "",
+      "expected_facing": "left"
+    },
+    {
+      "page": 5,
+      "figure": "milo",
+      "scene": "G1 DS 2: Bad, Wasser läuft",
+      "pose": "Milo stands in a three-quarter view facing the right side of the image, as if standing at a washbasin. He lathers his hands at waist height, rubbing his palms together, completely absorbed and dreamy. His eyes are half closed and he hums happily with a small smile. Each hand has four fingers and one thumb.\n\nThick white soap foam covers both hands and wrists, with a few foam flecks. The washbasin and water are not shown.",
+      "props": "",
+      "expected_facing": "right"
+    },
+    {
+      "page": 6,
+      "figure": "lotti",
+      "scene": "G1 DS 2: Bad, Wasser läuft",
+      "pose": "Lotti stands upright in a three-quarter view facing the left side of the image, as if she has just stopped in a doorway. She is alarmed: eyebrows raised, eyes wide, mouth open as if calling out. Her right arm points forward and down to the left with her index finger, toward a running tap. Her left hand touches her cheek. She looks to the left. Each visible hand has four fingers and one thumb.",
+      "props": "",
+      "expected_facing": "left"
+    },
+    {
+      "page": 9,
+      "figure": "lotti",
+      "scene": "G1 DS 4: Lottis Trick",
+      "pose": "Lotti stands upright in a three-quarter view facing the right side of the image. She smiles confidently and knowingly, like someone explaining a clever trick. Her left hand gives a clear thumbs-up at shoulder height. Her right hand points with the index finger to the right, toward a closed tap next to her friend. She looks to the right, toward her friend. Each hand has four fingers and one thumb.",
+      "props": "",
+      "expected_facing": "right"
+    },
+    {
+      "page": 10,
+      "figure": "milo",
+      "scene": "G1 DS 4: Lottis Trick",
+      "pose": "Milo stands upright in a three-quarter view facing the left side of the image. He holds both hands in front of his chest, palms up, full of fluffy white soap foam. He looks amazed and delighted: eyebrows raised, eyes wide, mouth open in an 'oh'. He looks to the left, toward his friend. Each hand has four fingers and one thumb.\n\nThe white soap foam covers his palms and fingers, with a few foam flecks. No sink or water is shown.",
+      "props": "",
+      "expected_facing": "left"
+    },
+    {
+      "page": 11,
+      "figure": "milo",
+      "scene": "G1 DS 5: Das Seifenlied",
+      "pose": "Milo stands upright, slightly turned toward the right side of the image, and sings joyfully with his mouth wide open and his eyes happily squeezed. He holds both hands raised at shoulder height, palms toward each other, as if rubbing them in rhythm. He looks up and to the right. Each hand has four fingers and one thumb.\n\nBoth hands are covered in thick white soap foam up to the wrists. No soap bubbles in the air, no sink.",
+      "props": "",
+      "expected_facing": "right"
+    },
+    {
+      "page": 13,
+      "figure": "lotti",
+      "scene": "G1 DS 6: Abends, Papa, Hahn zu!",
+      "pose": "Lotti stands upright facing the viewer, slightly turned toward the right side of the image, as if standing outside in the garden in front of a window. She waves happily with her right hand raised high, open palm, and laughs. Her left arm hangs relaxed. She looks to the right. Each visible hand has four fingers and one thumb.",
+      "props": "",
+      "expected_facing": "right"
+    },
+    {
+      "page": 14,
+      "figure": "milo",
+      "scene": "G1 DS 6: Abends, Papa, Hahn zu!",
+      "pose": "Milo stands upright in a three-quarter view facing the left side of the image, as if standing in a doorway. He calls out loudly with his mouth wide open and eyebrows raised, half playful, half serious. His right arm is stretched out to the left, pointing with the index finger toward a running tap. His left hand is cupped beside his mouth as if calling. He looks to the left. Each hand has four fingers and one thumb.",
+      "props": "",
+      "expected_facing": "left"
+    },
+    {
+      "page": 16,
+      "figure": "milo",
+      "scene": "G2 Titel-DS: Das Licht, das keiner braucht",
+      "pose": "Milo stands upright, slightly turned toward the right side of the image, and smiles curiously. In his right hand he holds a small yellow flashlight, switched off, at waist height and pointing slightly forward. His left arm hangs relaxed. He looks to the right, toward his friend. Each hand has four fingers and one thumb.",
+      "props": " The only object is the small switched-off flashlight he holds.",
+      "expected_facing": "right"
+    },
+    {
+      "page": 16,
+      "figure": "lotti",
+      "scene": "G2 Titel-DS: Das Licht, das keiner braucht",
+      "pose": "Lotti stands upright in a three-quarter view facing the right side of the image. She points with her right arm stretched up and to the right toward something above her, with her index finger. She looks up to the right, surprised and curious, with raised eyebrows and a small open mouth. Her left hand rests on her hip. Each hand has four fingers and one thumb.",
+      "props": "",
+      "expected_facing": "right"
+    },
+    {
+      "page": 17,
+      "figure": "milo",
+      "scene": "G2 DS 1: Abend, überall Licht",
+      "pose": "Milo sits cross-legged on the floor in a three-quarter view facing the right side of the image. He leans forward a little, both hands resting on his knees, and laughs happily as if telling a secret in a cozy blanket cave. He looks to the right, toward his friend. Each hand has four fingers and one thumb. His yellow rain boots are visible. No blanket, cushions or floor shown.",
+      "props": "",
+      "expected_facing": "right"
+    },
+    {
+      "page": 17,
+      "figure": "lotti",
+      "scene": "G2 DS 1: Abend, überall Licht",
+      "pose": "Lotti sits on the floor with her knees drawn up to one side, in a three-quarter view facing the left side of the image. She supports herself with one hand on the floor and has the other hand on her knee. She giggles happily and looks to the left, toward her friend. Each hand has four fingers and one thumb. No blanket, cushions or floor shown.\n\nImportant: she sits in profile-like three-quarter view with her knees pointing to the LEFT side of the image, her supporting hand on the right behind her, and her head and eyes turned toward the LEFT edge of the image. She does not look at the viewer or to the right.",
+      "props": "",
+      "expected_facing": "left"
+    },
+    {
+      "page": 19,
+      "figure": "lotti",
+      "scene": "G2 DS 2: Niemand in der Küche",
+      "pose": "Lotti stands upright in a three-quarter view facing the right side of the image. She holds a simple light-blue drinking cup with both hands in front of her chest. She looks around in wonder, eyebrows raised, head tilted slightly, mouth in a small puzzled 'o', looking to the right. Each visible hand has four fingers and one thumb.",
+      "props": " The only object is the drinking cup she holds.",
+      "expected_facing": "right"
+    },
+    {
+      "page": 20,
+      "figure": "milo",
+      "scene": "G2 DS 2: Niemand in der Küche",
+      "pose": "Milo stands upright in a three-quarter view facing the left side of the image, as if standing in a doorway. He looks a little embarrassed with a sheepish, apologetic smile, shoulders slightly raised. His right hand scratches the back of his head, his left hand hangs relaxed. He looks to the left, toward his friend. Each hand has four fingers and one thumb.",
+      "props": "",
+      "expected_facing": "left"
+    },
+    {
+      "page": 23,
+      "figure": "milo",
+      "scene": "G2 DS 4: Licht-Detektive",
+      "pose": "Milo sneaks on tiptoe in a side view facing the right side of the image, knees slightly bent and back slightly hunched like a detective. In his right hand he holds a small yellow flashlight stretched forward at chest height, pointing to the right; show only the glowing lens, no light beam. His left index finger is raised beside his mouth. He looks to the right with wide, excited eyes and a mischievous grin. Each hand has four fingers and one thumb.",
+      "props": " The only object is the small switched-on flashlight he holds, without any light beam.",
+      "expected_facing": "right"
+    },
+    {
+      "page": 24,
+      "figure": "lotti",
+      "scene": "G2 DS 4: Licht-Detektive",
+      "pose": "Lotti stands upright in a three-quarter view facing the left side of the image. Her right arm is raised to head height and her index finger presses an invisible light switch beside her. She holds her left index finger to her lips in a playful 'psst' gesture. She looks to the left, toward her friend, with a conspiratorial smile. Each hand has four fingers and one thumb. The light switch is not shown.",
+      "props": "",
+      "expected_facing": "left"
+    },
+    {
+      "page": 25,
+      "figure": "milo",
+      "scene": "G2 DS 5: Mond und Sterne",
+      "pose": "Milo stands upright, seen from behind in a three-quarter back view, his face partly visible in profile, turned toward the right side of the image as if looking out of a window. Both hands rest at chest height on an invisible windowsill. He looks up to the right with an amazed, quiet smile, mouth slightly open. Each visible hand has four fingers and one thumb. No window shown.",
+      "props": "",
+      "expected_facing": "back"
+    },
+    {
+      "page": 25,
+      "figure": "lotti",
+      "scene": "G2 DS 5: Mond und Sterne",
+      "pose": "Lotti stands upright, seen from behind in a three-quarter back view, her face partly visible in profile, turned toward the right side of the image as if looking out of a window. Her left hand rests at chest height on an invisible windowsill, her right index finger points up to the right toward the sky. She looks up to the right with an amazed, happy smile. Each visible hand has four fingers and one thumb. No window shown.",
+      "props": "",
+      "expected_facing": "back"
+    },
+    {
+      "page": 27,
+      "figure": "milo",
+      "scene": "G2 DS 6: Wer zuletzt rausgeht",
+      "pose": "Milo stands upright, his body turned toward the left side of the image, with his face turned back over his shoulder toward the right. His left arm is raised to shoulder height and his index finger presses an invisible light switch on the left. He smiles proudly and looks to the right, toward his friend. His right hand is balled into a small proud fist at his side. Each hand has four fingers and one thumb. The light switch is not shown.",
+      "props": "",
+      "expected_facing": "any"
+    },
+    {
+      "page": 28,
+      "figure": "lotti",
+      "scene": "G2 DS 6: Wer zuletzt rausgeht",
+      "pose": "Lotti stands upright in a slight three-quarter view facing the left side of the image. She raises both thumbs high at shoulder height and beams with a big proud smile. She looks to the left, toward her friend. Each hand has four fingers and one thumb.",
+      "props": "",
+      "expected_facing": "left"
+    }
+  ],
+  "recordings": {
+    "2_lotti": [
+      "p02_lotti.jpg"
+    ],
+    "2_milo": [
+      "p02_milo.jpg"
+    ],
+    "3_milo": [
+      "p03_milo.jpg"
+    ],
+    "4_lotti": [
+      "p04_lotti.jpg",
+      "p04_lotti_v2.jpg"
+    ],
+    "5_milo": [
+      "p05_milo.jpg"
+    ],
+    "6_lotti": [
+      "p06_lotti.jpg"
+    ],
+    "9_lotti": [
+      "p09_lotti.jpg"
+    ],
+    "10_milo": [
+      "p10_milo.jpg"
+    ],
+    "11_milo": [
+      "p11_milo.jpg"
+    ],
+    "13_lotti": [
+      "p13_lotti.jpg"
+    ],
+    "14_milo": [
+      "p14_milo.jpg"
+    ],
+    "16_lotti": [
+      "p16_lotti.jpg"
+    ],
+    "16_milo": [
+      "p16_milo.jpg"
+    ],
+    "17_lotti": [
+      "p17_lotti.jpg",
+      "p17_lotti_v2.jpg"
+    ],
+    "17_milo": [
+      "p17_milo.jpg"
+    ],
+    "19_lotti": [
+      "p19_lotti.jpg"
+    ],
+    "20_milo": [
+      "p20_milo.jpg"
+    ],
+    "23_milo": [
+      "p23_milo.jpg"
+    ],
+    "24_lotti": [
+      "p24_lotti.jpg"
+    ],
+    "25_lotti": [
+      "p25_lotti.jpg"
+    ],
+    "25_milo": [
+      "p25_milo.jpg"
+    ],
+    "27_milo": [
+      "p27_milo.jpg"
+    ],
+    "28_lotti": [
+      "p28_lotti.jpg"
+    ]
+  }
+}

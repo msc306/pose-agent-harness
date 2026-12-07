@@ -1,0 +1,4 @@
+# The harness itself (harness/) uses only the Python standard library.
+pillow>=11      # image checks and mirroring in the demo workflow
+streamlit>=1.50 # run viewer and approval UI
+pytest>=8       # tests

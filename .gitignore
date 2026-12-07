@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+runs/
+*.sqlite
+*.sqlite-journal
+.streamlit/secrets.toml

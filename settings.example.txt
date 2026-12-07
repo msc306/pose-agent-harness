@@ -1,0 +1,22 @@
+# Copy this file to ".env" in the same folder and fill in the key. ".env" is never committed.
+# Without a key the project still runs in demo mode (see README, "Try it without a key").
+
+OPENROUTER_API_KEY=
+
+# Model that controls the agent, and model that looks at the images (OpenRouter ids).
+HARNESS_MODEL=anthropic/claude-haiku-5.5
+HARNESS_CHECK_MODEL=anthropic/claude-haiku-5.5
+
+# Upper bound for one run in USD (model calls plus images).
+HARNESS_MAX_COST_USD=0.25
+
+# Where images come from: "replay" uses the recorded images of the book project (free),
+# "comfy" asks a local ComfyUI for a new image (then every image needs a human yes).
+POSES_BACKEND=replay
+COMFY_URL=http://127.0.0.1:8188
+
+# Nominal price of one generated image, so that the cost limit also covers images.
+POSES_IMAGE_PRICE_USD=0.04
+
+# Image check: "vision" asks the check model, "recorded" answers from the hand ratings.
+POSES_CHECKER=vision
