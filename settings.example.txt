@@ -11,6 +11,7 @@ HARNESS_CHECK_MODEL=google/gemini-3.1-flash-lite
 HARNESS_MAX_COST_USD=0.25
 
 # Where images come from: "replay" uses the recorded images of the book project (free),
+# "replay_wrong_way" delivers the same images mirrored (a constructed fault, shows the repair by mirroring),
 # "comfy" asks a local ComfyUI for a new image (then every image needs a human yes).
 POSES_BACKEND=replay
 COMFY_URL=http://127.0.0.1:8188

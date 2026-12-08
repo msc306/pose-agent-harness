@@ -7,7 +7,7 @@ import pytest
 from harness import StateStore, ToolError
 from harness.llm import ScriptedModel, tool_call
 from workflow.poses import PoseData, PoseSettings, build_harness, start_pose_run
-from workflow.poses.backends import FlakyBackend, ReplayBackend
+from workflow.poses.backends import FlakyBackend, ReplayBackend, WrongWayBackend
 from workflow.poses.tools import load_files
 
 READ = tool_call("read_scene", {})
@@ -42,9 +42,11 @@ def test_good_image_is_checked_and_submitted(tmp_path):
 
 def test_wrong_direction_is_repaired_by_mirroring(tmp_path):
     steps = [READ, gen(1), check("p04_lotti_a1.png"), tool_call("mirror_image", {"file": "p04_lotti_a1.png"}), check("p04_lotti_a1_m.png"), submit("p04_lotti_a1_m.png")]
-    harness, settings, _ = make(tmp_path, steps)
+    data = PoseData()
+    harness, settings, _ = make(tmp_path, steps, settings=PoseSettings(data=data, backend=WrongWayBackend(ReplayBackend(data))))
     result = start_pose_run(harness, settings, "r1", 4, "lotti")
     assert result.status == "completed"
+    assert load_files(tmp_path / "runs" / "r1")["p04_lotti_a1.png"]["source"].endswith(":flipped")   # the fault is marked as constructed
     files = load_files(tmp_path / "runs" / "r1")
     assert files["p04_lotti_a1.png"]["check"]["passed"] is False
     assert files["p04_lotti_a1_m.png"]["check"]["passed"] is True
@@ -54,7 +56,9 @@ def test_wrong_direction_is_repaired_by_mirroring(tmp_path):
 def test_unchecked_or_failed_image_cannot_be_submitted(tmp_path):
     steps = [gen(1), submit("p04_lotti_a1.png"), check("p04_lotti_a1.png"), submit("p04_lotti_a1.png"), tool_call("hand_over", {"reason": "No image passed."})]
     asked = []
-    harness, settings, store = make(tmp_path, steps, approver=lambda run, action: asked.append(action.tool) or True)
+    data = PoseData()
+    wrong_way = PoseSettings(data=data, backend=WrongWayBackend(ReplayBackend(data)))
+    harness, settings, store = make(tmp_path, steps, settings=wrong_way, approver=lambda run, action: asked.append(action.tool) or True)
     result = start_pose_run(harness, settings, "r1", 4, "lotti")
     assert result.stop_reason == "terminal:hand_over"
     assert asked == []                                      # the human was never bothered with a bad image

@@ -28,7 +28,7 @@ read_scene -> generate_figure -> check_image -> passed? -> submit_result (human 
 | `workflow/poses/` | The demonstration: six tools, the image check, image sources (recorded images or a local ComfyUI), the system prompt. |
 | `evals/` | Task set, the simple loop used as comparison, both evaluations, saved results. |
 | `app.py`, `run.py` | Streamlit page and command line. |
-| `tests/` | 24 tests, no network needed. |
+| `tests/` | 25 tests, no network needed. |
 
 ### What the harness controls
 
@@ -55,7 +55,7 @@ python -m venv .venv
 .venv\Scripts\python run.py start --page 4 --figure lotti --model policy --checker recorded
 ```
 
-Good pages to try: 2 milo (first image is fine), 4 lotti (wrong direction, repaired by mirroring), 25 milo (three failed attempts, hand-over).
+Good pages to try: 2 milo (first image is fine), 25 milo (floating hands, three failed attempts, hand-over). The recorded images all face the right way, so a direction fault has to be constructed: `--backend replay_wrong_way` (or the switch "Practice fault" in the page) delivers every image mirrored. With it, 4 lotti or 6 lotti show the repair by mirroring. The trace marks such images as `:flipped`.
 
 **With a model.** Copy `settings.example.txt` to `.env`, enter an OpenRouter key, start the same commands without `--model` and `--checker`.
 
@@ -114,37 +114,58 @@ python -m evals.compare_models          # cheapest candidates through both evalu
 python -m evals.report                  # Markdown tables from evals/results/
 ```
 
-Prompt v2, six models, answers recorded on 2026-12-07 and scored against the labels as corrected on 2026-12-08:
+Round 1: prompt v2, six models, answers recorded on 2026-12-07 and scored against the labels as corrected on 2026-12-08:
 
 | Check model | Direction right | Flips with the mirror | Verdict right | Missed faults | False alarms | Cost |
 | --- | --- | --- | --- | --- | --- | --- |
-| `google/gemini-3.1-flash-lite` | 83% | 26 / 29 | 78% | 0 / 25 | 13 / 33 | $0.025 |
-| `openai/gpt-5-mini` | 66% | 16 / 29 | 69% | 7 / 25 | 11 / 33 | $0.072 |
-| `anthropic/claude-sonnet-5.5` | 65% | 19 / 29 | 68% | 7 / 24 | 11 / 33 | $0.203 |
+| `google/gemini-3.1-flash-lite` | 83% | 26 / 29 | 76% | 0 / 25 | 14 / 33 | $0.025 |
+| `openai/gpt-5-mini` | 66% | 16 / 29 | 69% | 2 / 25 | 16 / 33 | $0.072 |
+| `anthropic/claude-sonnet-5.5` | 65% | 19 / 29 | 68% | 5 / 24 | 13 / 33 | $0.203 |
 | `google/gemini-2.5-flash-lite` | 62% | 12 / 29 | 66% | 3 / 25 | 17 / 33 | $0.004 |
-| `openai/gpt-5-nano` | 52% | 7 / 29 | 55% | 6 / 25 | 20 / 33 | $0.028 |
-| `anthropic/claude-haiku-5.5` | 45% | 10 / 29 | 59% | 9 / 25 | 15 / 33 | $0.011 |
+| `openai/gpt-5-nano` | 52% | 7 / 29 | 57% | 10 / 25 | 15 / 33 | $0.028 |
+| `anthropic/claude-haiku-5.5` | 45% | 10 / 29 | 60% | 5 / 25 | 18 / 33 | $0.011 |
 
 `claude-sonnet-5.5` reached its cap of $0.20 one case before the end (57 cases).
 
 **Only one of the six models reads the direction reliably.** The clearest evidence needs no labels: a model that sees the direction must give the opposite answer for the mirrored picture. `gemini-3.1-flash-lite` does so for 26 of 29 pictures, the others for 7 to 19; the weak ones mostly repeat one favourite answer. Price is no guide: the most expensive model is eight times dearer than the best one and clearly worse.
 
-**The labels were wrong for two pages, and the check found it.** In the first scoring, `gemini-3.1-flash-lite` disagreed with the labels of all six Lotti images of pages 4 and 17. The author re-rated the images by hand: the model was right. The rating notes of the book project name the direction from the figure's own side, the labels need the side of the image. After the correction the model misses none of the 25 faulty cases. The result files keep the raw answers; `evals/report.py` scores them against the current labels, no model was called again.
+**The labels were wrong for two pages, and the check found it.** In the first scoring, `gemini-3.1-flash-lite` disagreed with the labels of all six Lotti images of pages 4 and 17. The author re-rated the images by hand: the model was right. The rating notes of the book project named the direction from the figure's own side, so two correct first images had been rated "faces the wrong way" and replaced by mirrored copies, and those copies, facing away from the other figure, went into the book. The labels are corrected and the book uses the first images again. The result files keep the raw answers; `evals/report.py` scores them against the current labels, no model was called again.
 
 **The mirror rule.** The check can ask for the picture and its mirror image and accept the direction only if the two answers fit together; otherwise the direction is "unclear" and the run is handed to a human (`POSES_CHECK_MIRROR`, on by default, twice the tokens). Replayed on the saved answers:
 
 | Check model | Missed faults | False alarms | Unclear, goes to a human |
 | --- | --- | --- | --- |
-| `google/gemini-3.1-flash-lite` | 0 / 25 | 13 / 33 | 4 / 58 |
+| `google/gemini-3.1-flash-lite` | 0 / 25 | 14 / 33 | 4 / 58 |
 | `openai/gpt-5-mini` | 0 / 25 | 21 / 33 | 26 / 58 |
 | `anthropic/claude-sonnet-5.5` | 2 / 24 | 18 / 33 | 17 / 57 |
-| `google/gemini-2.5-flash-lite` | 0 / 25 | 22 / 33 | 32 / 58 |
+| `google/gemini-2.5-flash-lite` | 0 / 25 | 23 / 33 | 32 / 58 |
 | `openai/gpt-5-nano` | 0 / 25 | 28 / 33 | 42 / 58 |
 | `anthropic/claude-haiku-5.5` | 1 / 25 | 25 / 33 | 34 / 58 |
 
 The rule makes weak models safe (almost no faulty image passes) but useless (most images go to a human). With the best model it changes little, which is what a rule against self-contradiction should do.
 
-**What is still wrong: 13 false alarms of the best model.** Six are the back views of page 25: the head is turned, the model answers "right", the label says "back". Five are good images whose hands the model calls wrong. Two are a nearly frontal face read as "viewer". A false alarm costs one more attempt or a hand-over, not a bad page. Next: a prompt that says a back view stays "back" however the head is turned, and a closer look at the hands question.
+**Round 2: reading the false alarms, a new prompt.** Of the 14 false alarms of round 1, six were the back views of page 25 (the head is turned, the model answered "right", the label says "back") and seven were good images whose hands the model called wrong (mud on the hands, hands holding something). Prompt v3 says that a figure drawn from behind stays "back" however the head is turned, and limits "hands wrong" to four named faults. Measured with `gemini-3.1-flash-lite` only:
+
+| Prompt | Direction right | Verdict right | Missed faults | False alarms | With the mirror rule: missed / false alarms / unclear |
+| --- | --- | --- | --- | --- | --- |
+| v2 | 83% | 76% | 0 / 25 | 14 / 33 | 0 / 14 / 4 |
+| v3 | 93% | 88% | 0 / 25 | 7 / 33 | 0 / 12 / 10 |
+| v3, second run | 93% | 90% | 0 / 25 | 6 / 33 | 0 / 11 / 10 |
+| v4 | 91% | 95% | 1 / 25 | 2 / 33 | 0 / 8 / 12 |
+
+v3 halves the false alarms and still misses nothing. The second run shows how stable the answers are: 58 of 58 directions and 57 of 58 verdicts are the same. The remaining seven: three are a sitting figure called incomplete because its feet are hidden by its own legs, three are hands, one is a mirrored back view. v4 rewords the completeness question and gets down to two false alarms, but it lets the one image with floating hands pass. A missed fault is the expensive error, so **v3 stays the default** and v4 stays in the code as a measured dead end. Two cautions: all prompts were tuned and measured on the same 58 cases (there is no held-out set), and the set contains exactly one image with faulty hands, so the hands question is not really measured. v3 flips less often with the mirror than v2 (21 instead of 26 of 29) because back views now rightly stay "back"; that is also why the mirror rule sends more cases to a human.
+
+**Runs with both real models** (`claude-haiku-5.5` controls, `gemini-3.1-flash-lite` checks with prompt v3 and the mirror rule, recorded images, 2026-12-08):
+
+| Page, figure | Image source | What happened | Right? |
+| --- | --- | --- | --- |
+| 11 milo | recording | passed on the first attempt, approved by a person | yes |
+| 25 milo | recording (floating hands) | check failed, handed over | yes |
+| 6 lotti | mirrored on purpose | "faces right, expected left", mirrored back, passed, approved | yes |
+| 4 lotti | mirrored on purpose | direction "unclear" (nearly frontal face), handed over | safe, not repaired |
+| 17 lotti | mirrored on purpose | three attempts, each called incomplete, handed over | safe, false alarm |
+
+No faulty image was approved; two of five runs ended with a person where the agent could have finished. The model cost of the five runs was about $0.02. One more finding came by accident: the first three runs used `claude-haiku-5.5` as check model, because the local settings file still named it. It passed the image with the floating hands, and the run stopped at the human approval, where it was denied. The command line now prints the check model at the start of a run.
 
 What this means for the project: the agent evaluation above is unaffected (it does not use the vision model), and no image reaches the book without a person's approval anyway. A technical note: `gpt-5-nano` first returned 58 empty answers because its reasoning used up the answer length of 300 tokens; the limit is now 2000.
 
@@ -172,8 +193,8 @@ A run needs roughly 50,000 input and 3,000 output tokens, which is below one cen
 
 ## Limitations and next steps
 
-- The image check missed no fault with the chosen model, but on 58 cases of one book and with 13 false alarms (see evaluation 2). The human approval stays the safeguard that counts.
-- Page 4 and 17: the pose text asked for "left" and the image model delivered it; the book needed "right". The expected direction now follows the accepted image, the pose text is unchanged. Such a fault lies in the brief, not in the image, and no check of the image against the brief can find it.
+- The image check missed no fault with the chosen model and prompt, but on 58 cases of one book, with 6 to 7 false alarms, without a held-out set and with a single faulty-hands image (see evaluation 2). The human approval stays the safeguard that counts.
+- The recordings contain no real direction fault (the two that were rated as such turned out to be rating errors), so the repair by mirroring is tested on a constructed fault: the recorded image is delivered mirrored and marked as such.
 - The live image path (ComfyUI) is implemented but unmeasured; the evaluation uses recorded images.
 - One figure per run. A page with two figures is two runs; placing the figures into the page (and checking that the book's gutter stays free) is an optional further step, see `PLAN.md`.
 - The image check judges direction, completeness and hands, not likeness to the reference drawing.

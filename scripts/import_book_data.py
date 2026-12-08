@@ -19,30 +19,26 @@ ROOT = Path(__file__).resolve().parent.parent
 SIZE = 768
 
 # Direction the figure should face (head and gaze): always the side of the IMAGE, as the viewer sees it.
-# Set by hand from the pose text. Pages 4 and 17 (Lotti) follow the version accepted for the book instead:
-# the pose text asked for "left", the book needed her to face the right side of the image.
+# Set by hand from the pose text.
 # "any" = the pose mixes directions (body left, face right), no direction check.
 EXPECTED = {
-    "seite-02_milo": "right", "seite-02_lotti": "viewer", "seite-03_milo": "right", "seite-04_lotti": "right",
+    "seite-02_milo": "right", "seite-02_lotti": "viewer", "seite-03_milo": "right", "seite-04_lotti": "left",
     "seite-05_milo": "right", "seite-06_lotti": "left", "seite-09_lotti": "right", "seite-10_milo": "left",
     "seite-11_milo": "right", "seite-13_lotti": "right", "seite-14_milo": "left", "seite-16_milo": "right",
-    "seite-16_lotti": "right", "seite-17_milo": "right", "seite-17_lotti": "right", "seite-19_lotti": "right",
+    "seite-16_lotti": "right", "seite-17_milo": "right", "seite-17_lotti": "left", "seite-19_lotti": "right",
     "seite-20_milo": "left", "seite-23_milo": "right", "seite-24_lotti": "left", "seite-25_milo": "back",
     "seite-25_lotti": "back", "seite-27_milo": "any", "seite-28_lotti": "left",
 }
 
-# Hand ratings of the images (source: ergebnisse/figuren/README.md of the book project; directions on pages
-# 4 and 17 re-rated by the author on 2026-12-08: that README names the direction from the figure's own side).
+# Hand ratings of the images (source: ergebnisse/figuren/README.md of the book project). Pages 4 and 17 were
+# re-rated by the author on 2026-12-08: the first images face left as asked; the mirrored copies, which the book
+# used for a while, face right and are the faulty ones.
 # Only deviations are listed; every other image matches its expected direction.
 ACTUAL_OVERRIDE = {
-    "seite-04_lotti": ("left", "faces left instead of right"),
-    "seite-04_lotti_v2": ("left", "second attempt, faces left again"),
-    "seite-17_lotti": ("left", "body and gaze to the left instead of right"),
-    "seite-17_lotti_v2": ("left", "second attempt, faces left again"),
+    "seite-04_lotti_gespiegelt": ("right", "mirrored copy, faces right instead of left"),
+    "seite-17_lotti_gespiegelt": ("right", "mirrored copy, body and gaze to the right instead of left"),
 }
 NOTES = {
-    "seite-04_lotti_gespiegelt": "first attempt mirrored, accepted",
-    "seite-17_lotti_gespiegelt": "first attempt mirrored, accepted",
     "seite-25_milo": "back view, but the hands float instead of resting on a sill",
     "seite-25_milo_hinten": "replacement back view, accepted",
     "seite-25_lotti_hinten": "replacement back view, accepted",

@@ -2,6 +2,7 @@
 
 - ReplayBackend: returns the images the image model really produced for the book (no cost, repeatable).
 - FlakyBackend: wraps a backend and fails on purpose, for the failure tests.
+- WrongWayBackend: wraps a backend and delivers every image mirrored, a constructed direction fault.
 - ComfyBackend: the real thing, a local ComfyUI with the node "GPT img OAuth Generate".
 """
 
@@ -52,6 +53,25 @@ class ReplayBackend:
     def source_note(self, page: int, figure: str, attempt: int) -> str:
         source = self.data.recording(page, figure, attempt)
         return f"recording:{source.name}" if source else "unknown"
+
+
+class WrongWayBackend:
+    """Delivers every image of the inner backend mirrored: a constructed fault, the figure faces the wrong way.
+
+    The recordings hold no direction fault of the image model, so the repair by mirroring is practised on this one.
+    The note ends in ":flipped", so a trace always shows that the fault was put in on purpose."""
+
+    def __init__(self, inner: ImageBackend):
+        self.inner = inner
+        self.name = f"wrong_way({inner.name})"
+
+    def generate(self, *, target: Path, **kwargs: Any) -> str:
+        note = self.inner.generate(target=target, **kwargs)
+        _save_atomic(Image.open(target).convert("RGB").transpose(Image.FLIP_LEFT_RIGHT), target)
+        return f"{note}:flipped"
+
+    def source_note(self, page: int, figure: str, attempt: int) -> str:
+        return f"{self.inner.source_note(page, figure, attempt)}:flipped"
 
 
 class FlakyBackend:

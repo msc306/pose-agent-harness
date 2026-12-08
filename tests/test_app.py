@@ -22,6 +22,7 @@ def test_start_and_approve_in_demo_mode(tmp_path, monkeypatch):
     page = AppTest.from_file(APP, default_timeout=60).run()
     assert not page.exception
     page.sidebar.selectbox[0].select("4_lotti")
+    page.sidebar.checkbox[0].check()         # practice fault: the image arrives mirrored
     page.sidebar.button[0].click().run()
     assert not page.exception
     assert page.metric[0].value == "waiting_approval"

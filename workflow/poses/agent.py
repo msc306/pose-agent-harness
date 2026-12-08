@@ -12,7 +12,7 @@ from harness import Harness, Limits, RunResult, StateStore
 from harness.llm import Model
 from harness.loop import Approver
 
-from .backends import ComfyBackend, ImageBackend, ReplayBackend
+from .backends import ComfyBackend, ImageBackend, ReplayBackend, WrongWayBackend
 from .checker import Checker, RecordedChecker
 from .data import PoseData
 from .tools import MAX_ATTEMPTS, build_tools
@@ -51,6 +51,8 @@ class PoseSettings:
 def default_backend(data: PoseData) -> ImageBackend:
     if os.environ.get("POSES_BACKEND", "replay") == "comfy":
         return ComfyBackend(data, os.environ.get("COMFY_URL", "http://127.0.0.1:8188"))
+    if os.environ.get("POSES_BACKEND") == "replay_wrong_way":      # constructed fault: every image arrives mirrored
+        return WrongWayBackend(ReplayBackend(data))
     return ReplayBackend(data)
 
 

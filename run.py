@@ -48,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
     for p in (start, sub.add_parser("resume", help="continue a run from its last checkpoint")):
         p.add_argument("--model", help="OpenRouter model id, or 'policy' for the rule-following stand-in")
         p.add_argument("--checker", choices=["vision", "recorded"])
-        p.add_argument("--backend", choices=["replay", "comfy"])
+        p.add_argument("--backend", choices=["replay", "replay_wrong_way", "comfy"])
     sub.choices["resume"].add_argument("run")
     approve = sub.add_parser("approve", help="decide the pending approval of a run, then continue it")
     approve.add_argument("run")
@@ -56,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     approve.add_argument("--note", default="")
     approve.add_argument("--model")
     approve.add_argument("--checker", choices=["vision", "recorded"])
-    approve.add_argument("--backend", choices=["replay", "comfy"])
+    approve.add_argument("--backend", choices=["replay", "replay_wrong_way", "comfy"])
     sub.add_parser("list", help="list all runs")
     show = sub.add_parser("show", help="print the trace of a run")
     show.add_argument("run")
@@ -84,6 +84,8 @@ def main(argv: list[str] | None = None) -> int:
         model_name = "policy"
     settings = settings_from_env(checker=args.checker, backend=args.backend)
     harness = build_harness(settings, model=make_model(model_name), store=store, runs_dir=RUNS_DIR, approver=ask_on_terminal)
+    check = settings.checker
+    print(f"image check: {getattr(getattr(check, 'model', None), 'name', None) or type(check).__name__} · images: {settings.backend.name}")
 
     if args.command == "start":
         run_id = args.run_id or f"p{args.page:02d}-{args.figure}-{time.strftime('%m%d-%H%M%S')}"

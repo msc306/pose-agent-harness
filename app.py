@@ -15,6 +15,7 @@ from harness import StateStore, Trace
 from harness.llm import load_env
 from workflow.poses.agent import DEFAULT_MODEL, ROOT, RUNS_DIR, build_harness, make_model, settings_from_env, start_pose_run
 from workflow.poses.data import PoseData
+from workflow.poses.backends import WrongWayBackend
 from workflow.poses.tools import load_files
 
 load_env(ROOT / ".env")
@@ -30,13 +31,19 @@ def store() -> StateStore:
     return StateStore(RUNS_DIR / "state.sqlite")
 
 
-def harness_for(model_name: str, checker: str, db: StateStore):
+def harness_for(model_name: str, checker: str, db: StateStore, wrong_way: bool = False):
     settings = settings_from_env(checker=checker)
+    if wrong_way:      # constructed fault for the demo: every image arrives mirrored
+        settings.backend = WrongWayBackend(settings.backend)
     return build_harness(settings, model=make_model(model_name), store=db, runs_dir=RUNS_DIR), settings
 
 
 def stored_model(name: str | None) -> str:
     return "policy" if (name or "").startswith("policy") else (name or DEFAULT_MODEL)
+
+
+def wrong_way_of(run_id: str) -> bool:
+    return (RUNS_DIR / run_id / "wrong_way.txt").exists()
 
 
 def checker_of(run_id: str) -> str:
@@ -57,11 +64,14 @@ with st.sidebar:
     model_name = st.selectbox("Controlling model", MODELS)
     checker_kind = st.selectbox("Image check", CHECKERS, help="vision: a vision model looks at the image. recorded: answers from the hand ratings (free, recorded images only).")
     st.caption(f"Images: {os.environ.get('POSES_BACKEND', 'replay')} · cost limit per run: ${os.environ.get('HARNESS_MAX_COST_USD', '0.25')}")
+    wrong_way = st.checkbox("Practice fault: deliver the image mirrored", help="The recorded images face the right way. This switch mirrors them on delivery, so the check has a direction fault to find and the agent a repair to make.")
     if st.button("Start run", type="primary"):
         page, figure = choice.split("_")
         run_id = f"p{int(page):02d}-{figure}-{time.strftime('%m%d-%H%M%S')}"
-        harness, settings = harness_for(model_name, checker_kind, db)
+        harness, settings = harness_for(model_name, checker_kind, db, wrong_way)
         (harness.workdir(run_id) / "checker.txt").write_text(checker_kind, encoding="utf-8")
+        if wrong_way:
+            (harness.workdir(run_id) / "wrong_way.txt").write_text("images are delivered mirrored on purpose", encoding="utf-8")
         with st.spinner("The agent is working ..."):
             start_pose_run(harness, settings, run_id, int(page), figure)
         st.session_state["run"] = run_id
@@ -72,7 +82,7 @@ st.title("Pose agent")
 st.caption("An agent harness with checkpoints, limits and human approval, shown on one job: a checked figure image for one page of a picture book.")
 runs = db.list_runs()
 if not runs:
-    st.write("No runs yet. Start one in the sidebar. Page 4 · lotti shows a repair, page 25 · milo a hand-over to a human.")
+    st.write("No runs yet. Start one in the sidebar. Page 25 · milo shows a hand-over to a human; tick the practice fault to see a repair by mirroring.")
     st.stop()
 
 ids = [r.run_id for r in runs]
@@ -105,14 +115,14 @@ if pending:
     decision = True if yes.button("Approve", type="primary") else False if no.button("Deny") else None
     if decision is not None:
         db.decide(run_id, action.key, decision, note)
-        harness, _ = harness_for(stored_model(run.model), checker_of(run_id), db)
+        harness, _ = harness_for(stored_model(run.model), checker_of(run_id), db, wrong_way_of(run_id))
         with st.spinner("The agent continues ..."):
             harness.run(run_id)
         st.rerun()
 elif not run.final:
     st.warning("This run was interrupted. Nothing that was finished will be repeated.")
     if st.button("Continue from the last checkpoint"):
-        harness, _ = harness_for(stored_model(run.model), checker_of(run_id), db)
+        harness, _ = harness_for(stored_model(run.model), checker_of(run_id), db, wrong_way_of(run_id))
         with st.spinner("The agent continues ..."):
             harness.run(run_id)
         st.rerun()
