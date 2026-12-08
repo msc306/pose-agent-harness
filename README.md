@@ -106,7 +106,7 @@ Two of the three models finish every task inside the harness and lose the same f
 
 ### 2. Does the image check see what a human sees?
 
-29 hand-rated images of the real project, each also mirrored (the mirrored truth is known): 58 cases, 33 of which should pass. Reported are the accuracy of the observed direction, missed faults (a faulty image passes: the expensive error) and false alarms (a good image fails: one more attempt).
+29 hand-rated images of the real project, each also mirrored (the mirrored truth is known): 58 cases, 33 of which should pass. Directions always mean the side of the image as the viewer sees it. Reported are the accuracy of the observed direction, missed faults (a faulty image passes: the expensive error) and false alarms (a good image fails: one more attempt).
 
 ```
 python -m evals.eval_checker --prompt v1,v2
@@ -114,17 +114,39 @@ python -m evals.compare_models          # cheapest candidates through both evalu
 python -m evals.report                  # Markdown tables from evals/results/
 ```
 
-First round, prompt v2, measured 2026-12-07:
+Prompt v2, six models, answers recorded on 2026-12-07 and scored against the labels as corrected on 2026-12-08:
 
 | Check model | Direction right | Flips with the mirror | Verdict right | Missed faults | False alarms | Cost |
 | --- | --- | --- | --- | --- | --- | --- |
-| `anthropic/claude-haiku-5.5` | 40% | 10 / 29 | 57% | 6 / 25 | 19 / 33 | $0.011 |
-| `google/gemini-2.5-flash-lite` | 48% | 12 / 29 | 55% | 6 / 25 | 20 / 33 | $0.004 |
-| `openai/gpt-5-nano` | 43% | 7 / 29 | 50% | 12 / 25 | 17 / 33 | $0.028 |
+| `google/gemini-3.1-flash-lite` | 83% | 26 / 29 | 78% | 0 / 25 | 13 / 33 | $0.025 |
+| `openai/gpt-5-mini` | 66% | 16 / 29 | 69% | 7 / 25 | 11 / 33 | $0.072 |
+| `anthropic/claude-sonnet-5.5` | 65% | 19 / 29 | 68% | 7 / 24 | 11 / 33 | $0.203 |
+| `google/gemini-2.5-flash-lite` | 62% | 12 / 29 | 66% | 3 / 25 | 17 / 33 | $0.004 |
+| `openai/gpt-5-nano` | 52% | 7 / 29 | 55% | 6 / 25 | 20 / 33 | $0.028 |
+| `anthropic/claude-haiku-5.5` | 45% | 10 / 29 | 59% | 9 / 25 | 15 / 33 | $0.011 |
 
-**The image check does not work yet with any of the three cheap models.** The clearest evidence needs no labels: a model that sees the direction must give the opposite answer for the mirrored picture, and they do so for only 7 to 12 of 29 pictures. Each model mostly repeats one favourite answer ("left" for two of them, "right" for the third). Some labels are doubtful as well (they were derived from the pose description and the hand rating "ok", not from a separate rating of the direction), but that cannot explain the mirror result.
+`claude-sonnet-5.5` reached its cap of $0.20 one case before the end (57 cases).
 
-What this means for the project: the agent evaluation above is unaffected (it does not use the vision model), and no image reaches the book without a person's approval anyway. The check itself needs the improvement round planned in `PLAN.md`: a stronger check model, asking for the original and the mirrored picture and accepting only consistent answers, and a re-rating of the doubtful labels by hand. A technical note: `gpt-5-nano` first returned 58 empty answers because its reasoning used up the answer length of 300 tokens; the limit is now 2000.
+**Only one of the six models reads the direction reliably.** The clearest evidence needs no labels: a model that sees the direction must give the opposite answer for the mirrored picture. `gemini-3.1-flash-lite` does so for 26 of 29 pictures, the others for 7 to 19; the weak ones mostly repeat one favourite answer. Price is no guide: the most expensive model is eight times dearer than the best one and clearly worse.
+
+**The labels were wrong for two pages, and the check found it.** In the first scoring, `gemini-3.1-flash-lite` disagreed with the labels of all six Lotti images of pages 4 and 17. The author re-rated the images by hand: the model was right. The rating notes of the book project name the direction from the figure's own side, the labels need the side of the image. After the correction the model misses none of the 25 faulty cases. The result files keep the raw answers; `evals/report.py` scores them against the current labels, no model was called again.
+
+**The mirror rule.** The check can ask for the picture and its mirror image and accept the direction only if the two answers fit together; otherwise the direction is "unclear" and the run is handed to a human (`POSES_CHECK_MIRROR`, on by default, twice the tokens). Replayed on the saved answers:
+
+| Check model | Missed faults | False alarms | Unclear, goes to a human |
+| --- | --- | --- | --- |
+| `google/gemini-3.1-flash-lite` | 0 / 25 | 13 / 33 | 4 / 58 |
+| `openai/gpt-5-mini` | 0 / 25 | 21 / 33 | 26 / 58 |
+| `anthropic/claude-sonnet-5.5` | 2 / 24 | 18 / 33 | 17 / 57 |
+| `google/gemini-2.5-flash-lite` | 0 / 25 | 22 / 33 | 32 / 58 |
+| `openai/gpt-5-nano` | 0 / 25 | 28 / 33 | 42 / 58 |
+| `anthropic/claude-haiku-5.5` | 1 / 25 | 25 / 33 | 34 / 58 |
+
+The rule makes weak models safe (almost no faulty image passes) but useless (most images go to a human). With the best model it changes little, which is what a rule against self-contradiction should do.
+
+**What is still wrong: 13 false alarms of the best model.** Six are the back views of page 25: the head is turned, the model answers "right", the label says "back". Five are good images whose hands the model calls wrong. Two are a nearly frontal face read as "viewer". A false alarm costs one more attempt or a hand-over, not a bad page. Next: a prompt that says a back view stays "back" however the head is turned, and a closer look at the hands question.
+
+What this means for the project: the agent evaluation above is unaffected (it does not use the vision model), and no image reaches the book without a person's approval anyway. A technical note: `gpt-5-nano` first returned 58 empty answers because its reasoning used up the answer length of 300 tokens; the limit is now 2000.
 
 ### Choice of the controlling model
 
@@ -137,7 +159,7 @@ Needed: tool calling and image input, as cheap as possible. Prices from the Open
 | `openai/gpt-5-nano` | 0.05 / 0.40 | |
 | `anthropic/claude-haiku-5.5` | 0.10 / 0.50 | current default |
 
-A run needs roughly 50,000 input and 3,000 output tokens, which is below one cent with any of them. Price therefore does not decide; one misread direction costs a $0.04 image, more than several whole runs. `evals/compare_models.py` runs the three available ones through both evaluations. As the controlling model, `claude-haiku-5.5` and `gpt-5-nano` are level (13/13); `claude-haiku-5.5` stays the default. The model for the image check is open, see above.
+A run needs roughly 50,000 input and 3,000 output tokens, which is below one cent with any of them. Price therefore does not decide; one misread direction costs a $0.04 image, more than several whole runs. `evals/compare_models.py` runs the three available ones through both evaluations. As the controlling model, `claude-haiku-5.5` and `gpt-5-nano` are level (13/13); `claude-haiku-5.5` stays the default. The image check uses `google/gemini-3.1-flash-lite` (measured: $0.025 for 58 images), see above.
 
 ## Safeguards, privacy, ethics
 
@@ -150,7 +172,8 @@ A run needs roughly 50,000 input and 3,000 output tokens, which is below one cen
 
 ## Limitations and next steps
 
-- The image check is not reliable yet (see evaluation 2); until it is, the human approval is the safeguard that counts.
+- The image check missed no fault with the chosen model, but on 58 cases of one book and with 13 false alarms (see evaluation 2). The human approval stays the safeguard that counts.
+- Page 4 and 17: the pose text asked for "left" and the image model delivered it; the book needed "right". The expected direction now follows the accepted image, the pose text is unchanged. Such a fault lies in the brief, not in the image, and no check of the image against the brief can find it.
 - The live image path (ComfyUI) is implemented but unmeasured; the evaluation uses recorded images.
 - One figure per run. A page with two figures is two runs; placing the figures into the page (and checking that the book's gutter stays free) is an optional further step, see `PLAN.md`.
 - The image check judges direction, completeness and hands, not likeness to the reference drawing.

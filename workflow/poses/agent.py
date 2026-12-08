@@ -27,8 +27,9 @@ Procedure:
 3. check_image on the new file.
 4. If the check passed: submit_result with that file and a one-sentence summary.
 5. If the only problem is that the figure faces left instead of right or right instead of left: mirror_image, then check_image on the mirrored file. Mirroring is free, prefer it to a new image.
-6. For any other problem: generate_figure with the next attempt number and a short correction, then check again.
-7. After {MAX_ATTEMPTS} attempts without a passed image, or when a tool keeps failing: hand_over with the reason.
+6. If the direction is reported as unclear: hand_over, because a new image would not help and a human has to look.
+7. For any other problem: generate_figure with the next attempt number and a short correction, then check again.
+8. After {MAX_ATTEMPTS} attempts without a passed image, or when a tool keeps failing: hand_over with the reason.
 
 Rules:
 - Never submit an image that did not pass its check.
@@ -77,6 +78,7 @@ def start_pose_run(harness: Harness, settings: PoseSettings, run_id: str, page: 
 
 
 DEFAULT_MODEL = "anthropic/claude-haiku-5.5"
+DEFAULT_CHECK_MODEL = "google/gemini-3.1-flash-lite"   # the only measured model that reads the direction reliably
 RUNS_DIR = ROOT / "runs"
 
 
@@ -99,7 +101,8 @@ def make_checker(kind: str | None = None) -> Checker:
     kind = kind or os.environ.get("POSES_CHECKER", "vision")
     if kind == "recorded":
         return recorded_checker()
-    return VisionChecker(OpenRouterModel(os.environ.get("HARNESS_CHECK_MODEL", DEFAULT_MODEL), max_tokens=2000))
+    mirror_rule = os.environ.get("POSES_CHECK_MIRROR", "1") != "0"
+    return VisionChecker(OpenRouterModel(os.environ.get("HARNESS_CHECK_MODEL", DEFAULT_CHECK_MODEL), max_tokens=2000), mirror_rule=mirror_rule)
 
 
 def settings_from_env(*, checker: str | None = None, backend: str | None = None) -> PoseSettings:

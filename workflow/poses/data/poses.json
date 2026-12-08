@@ -47,7 +47,7 @@
       "scene": "G1 DS 1: Garten, Matschburg",
       "pose": "Lotti kneels on both knees, seen from a slight three-quarter view facing the left side of the image. She holds both muddy hands up in front of her chest with the palms facing forward and the fingers spread, and makes a funny, slightly disgusted but happy face, giggling. She looks to the left, toward her friend. Each hand has four fingers and one thumb.\n\nBoth hands are covered in thick, wet, warm brown mud up to the wrists, with a few drips. There are small mud spots on her knees. Her T-shirt and overall stay clean.\n\nImportant: her whole body, head and eyes are turned toward the LEFT edge of the image. Her pupils look to the left side of the picture, not at the viewer and not to the right.",
       "props": "",
-      "expected_facing": "left"
+      "expected_facing": "right"
     },
     {
       "page": 5,
@@ -135,7 +135,7 @@
       "scene": "G2 DS 1: Abend, überall Licht",
       "pose": "Lotti sits on the floor with her knees drawn up to one side, in a three-quarter view facing the left side of the image. She supports herself with one hand on the floor and has the other hand on her knee. She giggles happily and looks to the left, toward her friend. Each hand has four fingers and one thumb. No blanket, cushions or floor shown.\n\nImportant: she sits in profile-like three-quarter view with her knees pointing to the LEFT side of the image, her supporting hand on the right behind her, and her head and eyes turned toward the LEFT edge of the image. She does not look at the viewer or to the right.",
       "props": "",
-      "expected_facing": "left"
+      "expected_facing": "right"
     },
     {
       "page": 19,

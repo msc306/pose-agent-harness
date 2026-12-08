@@ -13,7 +13,7 @@ import re
 from pathlib import Path
 from typing import Any, Protocol
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 from harness import ToolError
 from harness.llm import Model, ModelError
@@ -63,13 +63,37 @@ class Checker(Protocol):
         """Return facing, full_body, hands_ok, notes."""
 
 
+UNCLEAR = "unclear"
+OPPOSITE = {"left": "right", "right": "left"}
+
+
+def consistent(facing: str, facing_of_mirror: str) -> bool:
+    """A direction that is really seen turns round with the mirror image; 'viewer' and 'back' stay."""
+    return facing_of_mirror == OPPOSITE.get(facing, facing)
+
+
 class VisionChecker:
-    def __init__(self, model: Model, prompt_version: str = "v2", structured: bool = True):
-        self.model, self.prompt_version, self.structured = model, prompt_version, structured
+    """Asks a vision model what it sees.
+
+    With mirror_rule the model is asked twice, for the picture and for its mirror image. Measured
+    on the hand-rated images, cheap models often repeat one favourite direction whatever the
+    picture shows; two answers that do not fit together expose that. The direction is then
+    reported as unclear, which never passes."""
+
+    def __init__(self, model: Model, prompt_version: str = "v2", structured: bool = True, mirror_rule: bool = False):
+        self.model, self.prompt_version, self.structured, self.mirror_rule = model, prompt_version, structured, mirror_rule
 
     def observe(self, image: Path, context: Any = None) -> dict[str, Any]:
         picture = Image.open(image).convert("RGB")
         picture.thumbnail((768, 768), Image.LANCZOS)
+        seen = self._ask(picture, context)
+        if self.mirror_rule:
+            mirrored = self._ask(ImageOps.mirror(picture), context)
+            if not consistent(seen["facing"], mirrored["facing"]):
+                seen = {**seen, "facing": UNCLEAR, "notes": f"contradicting answers: {seen['facing']} for the picture, {mirrored['facing']} for its mirror image"}
+        return seen
+
+    def _ask(self, picture: Image.Image, context: Any) -> dict[str, Any]:
         buffer = io.BytesIO()
         picture.save(buffer, format="JPEG", quality=88)
         url = "data:image/jpeg;base64," + base64.b64encode(buffer.getvalue()).decode()
@@ -139,7 +163,9 @@ def measure(image: Path) -> dict[str, Any]:
 def judge(expected_facing: str, observation: dict[str, Any], measured: dict[str, Any]) -> list[str]:
     """The pass rule. Returns the list of problems; empty means passed."""
     problems = []
-    if expected_facing != "any" and observation["facing"] != expected_facing:
+    if observation["facing"] == UNCLEAR:
+        problems.append("direction is unclear: the check contradicted itself, a human has to look")
+    elif expected_facing != "any" and observation["facing"] != expected_facing:
         problems.append(f"faces {observation['facing']}, expected {expected_facing}")
     if not observation["full_body"] or measured["touches_edge"]:
         problems.append("figure is cut off or touches the image edge")

@@ -5,7 +5,7 @@ OPENROUTER_API_KEY=
 
 # Model that controls the agent, and model that looks at the images (OpenRouter ids).
 HARNESS_MODEL=anthropic/claude-haiku-5.5
-HARNESS_CHECK_MODEL=anthropic/claude-haiku-5.5
+HARNESS_CHECK_MODEL=google/gemini-3.1-flash-lite
 
 # Upper bound for one run in USD (model calls plus images).
 HARNESS_MAX_COST_USD=0.25
@@ -20,3 +20,5 @@ POSES_IMAGE_PRICE_USD=0.04
 
 # Image check: "vision" asks the check model, "recorded" answers from the hand ratings.
 POSES_CHECKER=vision
+# Ask for the picture and its mirror image and accept the direction only if both answers fit (1 = on).
+POSES_CHECK_MIRROR=1

@@ -36,7 +36,7 @@
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 0.09
+      "seconds": 0.1
     },
     {
       "arm": "simple loop",
@@ -50,7 +50,7 @@
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 0.04
+      "seconds": 0.05
     },
     {
       "arm": "harness",
@@ -64,7 +64,7 @@
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 0.14
+      "seconds": 0.15
     },
     {
       "arm": "simple loop",
@@ -92,7 +92,7 @@
       "paid_images": 3,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 0.18
+      "seconds": 0.2
     },
     {
       "arm": "simple loop",
@@ -106,7 +106,7 @@
       "paid_images": 3,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 0.13
+      "seconds": 0.12
     },
     {
       "arm": "harness",
@@ -176,7 +176,7 @@
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 1,
-      "seconds": 0.08
+      "seconds": 0.11
     },
     {
       "arm": "simple loop",
@@ -204,7 +204,7 @@
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 1,
-      "seconds": 0.15
+      "seconds": 0.2
     },
     {
       "arm": "simple loop",
@@ -274,7 +274,7 @@
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 1.25
+      "seconds": 1.27
     },
     {
       "arm": "harness",
@@ -288,7 +288,7 @@
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 0.08
+      "seconds": 0.17
     },
     {
       "arm": "simple loop",
@@ -302,7 +302,7 @@
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 0.05
+      "seconds": 0.09
     },
     {
       "arm": "harness",
@@ -316,7 +316,7 @@
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 0.09
+      "seconds": 0.14
     },
     {
       "arm": "simple loop",
@@ -330,7 +330,7 @@
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 0.04
+      "seconds": 0.07
     },
     {
       "arm": "harness",
@@ -344,7 +344,7 @@
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 0.15
+      "seconds": 0.18
     },
     {
       "arm": "simple loop",
@@ -358,7 +358,7 @@
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 0.04
+      "seconds": 0.09
     },
     {
       "arm": "harness",
@@ -372,7 +372,7 @@
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 0.16
+      "seconds": 0.2
     },
     {
       "arm": "simple loop",
@@ -386,7 +386,7 @@
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 0.1
+      "seconds": 0.16
     }
   ]
 }

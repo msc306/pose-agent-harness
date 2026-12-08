@@ -142,3 +142,40 @@ def test_unknown_page_is_refused_before_anything_runs(tmp_path):
     harness, settings, _ = make(tmp_path, [])
     with pytest.raises(ValueError):
         start_pose_run(harness, settings, "r1", 99, "milo")
+
+
+class _FixedAnswers:
+    """A vision model that gives prepared answers, to test the mirror rule without a network."""
+
+    name = "fixed"
+
+    def __init__(self, *facings):
+        self.facings = list(facings)
+
+    def complete(self, messages, tools=None, **options):
+        import json
+
+        from harness.llm import ModelReply
+
+        answer = {"facing": self.facings.pop(0), "full_body": True, "hands_ok": True, "notes": ""}
+        return ModelReply(message={"role": "assistant", "content": json.dumps(answer)})
+
+
+def test_mirror_rule_accepts_only_answers_that_fit_together(tmp_path):
+    from PIL import Image
+
+    from workflow.poses.checker import UNCLEAR, VisionChecker, judge
+
+    picture = tmp_path / "figure.png"
+    Image.new("RGB", (64, 64), "white").save(picture)
+    measured = {"background_white": True, "touches_edge": False}
+
+    turns = VisionChecker(_FixedAnswers("right", "left"), mirror_rule=True).observe(picture)
+    assert turns["facing"] == "right" and judge("right", turns, measured) == []
+
+    stays = VisionChecker(_FixedAnswers("viewer", "viewer"), mirror_rule=True).observe(picture)
+    assert stays["facing"] == "viewer"
+
+    repeats = VisionChecker(_FixedAnswers("left", "left"), mirror_rule=True).observe(picture)
+    assert repeats["facing"] == UNCLEAR
+    assert judge("left", repeats, measured) and judge("any", repeats, measured)

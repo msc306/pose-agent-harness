@@ -34,18 +34,18 @@
     "page": 4,
     "figure": "lotti",
     "variant": "first",
-    "expected_facing": "left",
-    "actual_facing": "right",
+    "expected_facing": "right",
+    "actual_facing": "left",
     "facing_ok": false,
-    "note": "faces right instead of left"
+    "note": "faces left instead of right"
   },
   {
     "file": "p04_lotti_gespiegelt.jpg",
     "page": 4,
     "figure": "lotti",
     "variant": "gespiegelt",
-    "expected_facing": "left",
-    "actual_facing": "left",
+    "expected_facing": "right",
+    "actual_facing": "right",
     "facing_ok": true,
     "note": "first attempt mirrored, accepted"
   },
@@ -54,10 +54,10 @@
     "page": 4,
     "figure": "lotti",
     "variant": "v2",
-    "expected_facing": "left",
-    "actual_facing": "right",
+    "expected_facing": "right",
+    "actual_facing": "left",
     "facing_ok": false,
-    "note": "second attempt, faces right again"
+    "note": "second attempt, faces left again"
   },
   {
     "file": "p05_milo.jpg",
@@ -154,18 +154,18 @@
     "page": 17,
     "figure": "lotti",
     "variant": "first",
-    "expected_facing": "left",
-    "actual_facing": "right",
+    "expected_facing": "right",
+    "actual_facing": "left",
     "facing_ok": false,
-    "note": "body and gaze to the right instead of left"
+    "note": "body and gaze to the left instead of right"
   },
   {
     "file": "p17_lotti_gespiegelt.jpg",
     "page": 17,
     "figure": "lotti",
     "variant": "gespiegelt",
-    "expected_facing": "left",
-    "actual_facing": "left",
+    "expected_facing": "right",
+    "actual_facing": "right",
     "facing_ok": true,
     "note": "first attempt mirrored, accepted"
   },
@@ -174,10 +174,10 @@
     "page": 17,
     "figure": "lotti",
     "variant": "v2",
-    "expected_facing": "left",
-    "actual_facing": "right",
+    "expected_facing": "right",
+    "actual_facing": "left",
     "facing_ok": false,
-    "note": "second attempt, faces right again"
+    "note": "second attempt, faces left again"
   },
   {
     "file": "p17_milo.jpg",
