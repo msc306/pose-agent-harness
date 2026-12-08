@@ -169,3 +169,15 @@ def test_argument_validation_and_call_key():
     assert validate_args(schema, {"file": "abc.png", "x": 1}) and validate_args(schema, {}) and validate_args(schema, {"file": 3})
     assert validate_args(NUMBER, {"n": True})                       # a boolean is not an integer
     assert call_key("t", {"a": 1, "b": 2}) == call_key("t", {"b": 2, "a": 1}) != call_key("t", {"a": 1, "b": 3})
+
+
+def test_local_model_stays_on_this_machine_and_never_gets_the_key(monkeypatch):
+    from harness.llm import OPENROUTER_URL, OpenRouterModel
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "secret-key")
+    monkeypatch.delenv("LOCAL_MODEL_URL", raising=False)
+    local = OpenRouterModel("local/qwen/some-model")
+    remote = OpenRouterModel("google/some-model")
+    assert local.name == "qwen/some-model" and local.url.startswith("http://127.0.0.1:")
+    assert local._api_key == "local"                    # the OpenRouter key is not sent to a local server
+    assert remote.url == OPENROUTER_URL and remote._api_key == "secret-key"

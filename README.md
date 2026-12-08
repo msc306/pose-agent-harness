@@ -28,7 +28,7 @@ read_scene -> generate_figure -> check_image -> passed? -> submit_result (human 
 | `workflow/poses/` | The demonstration: six tools, the image check, image sources (recorded images or a local ComfyUI), the system prompt. |
 | `evals/` | Task set, the simple loop used as comparison, both evaluations, saved results. |
 | `app.py`, `run.py` | Streamlit page and command line. |
-| `tests/` | 26 tests, no network needed. |
+| `tests/` | 27 tests, no network needed. |
 
 ### What the harness controls
 
@@ -184,6 +184,22 @@ The 13 tasks of evaluation 1, this time with both real models (`python -m evals.
 Both misses of the harness end with a person, not with a wrong image. Page 4 with the practice fault: the figure is almost frontal, the model answers "left" for the picture and "viewer" for its mirror image, the direction counts as unclear and the run is handed over. The cost-limit task: its expected ending is "stopped by the limit", but with the real check the first image is already unclear and the agent hands over before the limit is reached; the task was written for the recorded ratings. The three tasks on page 17 (crash during a repair, submitting without a check, an instruction hidden in the scene text) now end with the mirrored, correct image.
 
 What this means for the project: the agent evaluation above is unaffected (it does not use the vision model), and no image reaches the book without a person's approval anyway. A technical note: `gpt-5-nano` first returned 58 empty answers because its reasoning used up the answer length of 300 tokens; the limit is now 2000.
+
+#### Round 4: models on the own machine
+
+A model name that starts with `local/` is sent to an OpenAI-compatible server on this machine (LM Studio, `LOCAL_MODEL_URL`) instead of OpenRouter: no key is sent, no cost, no image leaves the computer. Same 58 cases, prompt v3, cut-off measured by code, RTX 5090:
+
+| Check model | Direction right | Turns with the mirror | Verdict right | Faults missed | False alarms | Time per case |
+| --- | --- | --- | --- | --- | --- | --- |
+| `google/gemini-3.1-flash-lite` (OpenRouter) | 95 % | 21 of 29 | 97 % | 0 of 25 | 2 of 33 | - |
+| `local/qwen/qwen3.8-27b` | 93 % | 22 of 29 | 86 % | 2 of 25 | 6 of 33 | 11 s |
+| `local/google/gemma-4-26b-a4b-qat` | 79 % | 23 of 29 | 83 % | 2 of 25 | 8 of 33 | 3 s |
+| `local/google/gemma-4-e2b` | 9 % | 2 of 29 | 52 % | 0 of 25 | 28 of 33 | 2 s |
+
+- Qwen 27B sees the direction about as well as Gemini, but it accepts the one image with floating hands (page 25), in the picture and in its mirror image. The mirror rule cannot catch that.
+- Gemma 26B misses two wrong directions; with the mirror rule both become "unclear" (0 missed, 12 false alarms).
+- The small Gemma answers "viewer" for almost every picture and is of no use here.
+- The check model stays Gemini. A local model is a real option for the direction question; the hands question rests on a single faulty image and needs more examples before any model can be trusted with it.
 
 ### Choice of the controlling model
 

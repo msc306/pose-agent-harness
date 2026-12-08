@@ -52,8 +52,11 @@ def load_env(path: str | Path = ".env") -> None:
 
 class OpenRouterModel:
     def __init__(self, name: str, *, api_key: str | None = None, timeout: float = 90.0, temperature: float = 0.0, max_tokens: int = 1200):
-        self.name = name
-        self._api_key = api_key or os.environ.get("OPENROUTER_API_KEY", "")
+        # "local/<id>" talks to a model on this machine (LM Studio or any OpenAI-compatible server): no key, no cost.
+        self.local = name.startswith("local/")
+        self.name = name.removeprefix("local/")
+        self.url = os.environ.get("LOCAL_MODEL_URL", "http://127.0.0.1:1234/v1/chat/completions") if self.local else OPENROUTER_URL
+        self._api_key = "local" if self.local else (api_key or os.environ.get("OPENROUTER_API_KEY", ""))
         self.timeout = timeout
         self.temperature = temperature
         self.max_tokens = max_tokens
@@ -66,7 +69,7 @@ class OpenRouterModel:
             payload["tools"] = tools
         payload.update(options)
         request = urllib.request.Request(
-            OPENROUTER_URL,
+            self.url,
             data=json.dumps(payload).encode("utf-8"),
             headers={"Authorization": f"Bearer {self._api_key}", "Content-Type": "application/json", "X-Title": "agent-harness-capstone"},
             method="POST",
