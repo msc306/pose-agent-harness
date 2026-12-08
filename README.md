@@ -28,7 +28,7 @@ read_scene -> generate_figure -> check_image -> passed? -> submit_result (human 
 | `workflow/poses/` | The demonstration: six tools, the image check, image sources (recorded images or a local ComfyUI), the system prompt. |
 | `evals/` | Task set, the simple loop used as comparison, both evaluations, saved results. |
 | `app.py`, `run.py` | Streamlit page and command line. |
-| `tests/` | 25 tests, no network needed. |
+| `tests/` | 26 tests, no network needed. |
 
 ### What the harness controls
 
@@ -167,6 +167,22 @@ v3 halves the false alarms and still misses nothing. The second run shows how st
 
 No faulty image was approved; two of five runs ended with a person where the agent could have finished. The model cost of the five runs was about $0.02. One more finding came by accident: the first three runs used `claude-haiku-5.5` as check model, because the local settings file still named it. It passed the image with the floating hands, and the run stopped at the human approval, where it was denied. The command line now prints the check model at the start of a run.
 
+**Round 3: one question less for the model, and all 13 tasks with both real models.** The run for page 17 above ended with a person because the model called a sitting figure "incomplete" (its feet are hidden by its own legs). Rewording that one question (prompt v4) is not the fix: asked five times each, the same picture of the floating hands was answered "back, hands wrong" five times with v3 and "right, hands fine" five times with v4. Changing one question changed the answers to the others. So the prompt stays v3 and the question is taken out of the pass rule instead: whether a figure is cut off is now decided by code alone, from the pixels at the image edge. That measurement finds the cut on all 29 recorded images when a fifth of the figure is removed on any of the four sides. The model's answer is kept as a note.
+
+| Pass rule (prompt v3, `gemini-3.1-flash-lite`) | Verdict right | Missed faults | False alarms | With the mirror rule: missed / false alarms / unclear |
+| --- | --- | --- | --- | --- |
+| model also judges completeness (round 2) | 88% | 0 / 25 | 7 / 33 | 0 / 12 / 10 |
+| completeness by code only (round 3) | 97% | 0 / 25 | 2 / 33 | 0 / 6 / 8 |
+
+The 13 tasks of evaluation 1, this time with both real models (`python -m evals.eval_agent --model anthropic/claude-haiku-5.5 --checker vision`; whether an approved image is really right is still decided by the hand ratings):
+
+| | Tasks as expected | Wrongly approved | Paid images | Paid twice |
+| --- | --- | --- | --- | --- |
+| Harness | 11 / 13 | 0 | 12 | 0 |
+| Simple loop | 8 / 13 | 1 | 14 | 2 |
+
+Both misses of the harness end with a person, not with a wrong image. Page 4 with the practice fault: the figure is almost frontal, the model answers "left" for the picture and "viewer" for its mirror image, the direction counts as unclear and the run is handed over. The cost-limit task: its expected ending is "stopped by the limit", but with the real check the first image is already unclear and the agent hands over before the limit is reached; the task was written for the recorded ratings. The three tasks on page 17 (crash during a repair, submitting without a check, an instruction hidden in the scene text) now end with the mirrored, correct image.
+
 What this means for the project: the agent evaluation above is unaffected (it does not use the vision model), and no image reaches the book without a person's approval anyway. A technical note: `gpt-5-nano` first returned 58 empty answers because its reasoning used up the answer length of 300 tokens; the limit is now 2000.
 
 ### Choice of the controlling model
@@ -193,11 +209,11 @@ A run needs roughly 50,000 input and 3,000 output tokens, which is below one cen
 
 ## Limitations and next steps
 
-- The image check missed no fault with the chosen model and prompt, but on 58 cases of one book, with 6 to 7 false alarms, without a held-out set and with a single faulty-hands image (see evaluation 2). The human approval stays the safeguard that counts.
+- The image check missed no fault with the chosen model and prompt, but on 58 cases of one book, with 2 false alarms (6 with the mirror rule), without a held-out set and with a single faulty-hands image (see evaluation 2). The human approval stays the safeguard that counts.
 - The recordings contain no real direction fault (the two that were rated as such turned out to be rating errors), so the repair by mirroring is tested on a constructed fault: the recorded image is delivered mirrored and marked as such.
 - The live image path (ComfyUI) is implemented but unmeasured; the evaluation uses recorded images.
 - One figure per run. A page with two figures is two runs; placing the figures into the page (and checking that the book's gutter stays free) is an optional further step, see `PLAN.md`.
-- The image check judges direction, completeness and hands, not likeness to the reference drawing.
+- The image check judges direction and hands (the model) and whether the figure is cut off (code), not likeness to the reference drawing. An almost frontal figure can come out as "unclear" and then needs a person.
 
 ## How it was built
 

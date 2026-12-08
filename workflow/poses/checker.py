@@ -206,7 +206,10 @@ def judge(expected_facing: str, observation: dict[str, Any], measured: dict[str,
         problems.append("direction is unclear: the check contradicted itself, a human has to look")
     elif expected_facing != "any" and observation["facing"] != expected_facing:
         problems.append(f"faces {observation['facing']}, expected {expected_facing}")
-    if not observation["full_body"] or measured["touches_edge"]:
+    # Whether the figure is cut off is measured by code (pixels at the image edge), not asked of the model: its
+    # "full_body" answer called sitting figures incomplete, and rewording that one question changed its answers
+    # about direction and hands (measured, see README round 3). The answer stays in the observation as a note only.
+    if measured["touches_edge"]:
         problems.append("figure is cut off or touches the image edge")
     if not measured["background_white"]:
         problems.append("background is not white")

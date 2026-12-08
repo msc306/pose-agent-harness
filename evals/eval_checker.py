@@ -72,7 +72,7 @@ def evaluate(model_name: str, prompt_version: str, budget: float, tmp: Path) -> 
         rows.append({
             "case": case["case"], "expected": case["expected"], "actual": case["actual"], "seen": seen.get("facing"),
             "facing_right": seen.get("facing") == case["actual"], "should_pass": should_pass, "passed": passed,
-            "hands_seen_ok": seen.get("hands_ok"), "error": error,
+            "hands_seen_ok": seen.get("hands_ok"), "full_seen": seen.get("full_body"), "error": error,
         })
         mark = "ok " if rows[-1]["facing_right"] else "NO "
         print(f"{prompt_version} {mark} {case['case']:<34} truth={case['actual']:<6} seen={seen.get('facing')}")

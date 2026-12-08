@@ -26,7 +26,9 @@ def rescore(rows: list[dict]) -> list[dict]:
         actual = MIRROR.get(entry["actual_facing"], entry["actual_facing"]) if mirrored else entry["actual_facing"]
         seen = row["seen"]
         old_direction_fault = row["expected"] != "any" and seen != row["expected"]
-        if row["passed"]:
+        if "full_seen" in row:        # runs since round 3: the pass rule no longer uses the model's "full body" answer
+            other_fault = row["hands_seen_ok"] is False
+        elif row["passed"]:
             other_fault = False
         elif not old_direction_fault:
             other_fault = True

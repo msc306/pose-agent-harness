@@ -19,7 +19,7 @@ from typing import Any
 
 from harness import StateStore
 from harness.llm import ModelError, ModelReply, load_env
-from workflow.poses.agent import ROOT, SYSTEM_PROMPT, PoseSettings, build_harness, make_model, recorded_checker, start_pose_run
+from workflow.poses.agent import ROOT, SYSTEM_PROMPT, PoseSettings, build_harness, make_checker, make_model, recorded_checker, start_pose_run
 from workflow.poses.backends import ReplayBackend
 from workflow.poses.checker import judge, measure
 from workflow.poses.data import PoseData
@@ -59,6 +59,9 @@ class Metered:
         return reply
 
 
+CHECKER_KIND = "recorded"      # which check the agent works with: the hand ratings, or the real vision model
+
+
 def _setup(scenario: Scenario):
     key = f"{scenario.page}_{scenario.figure}"
     overrides = None
@@ -67,7 +70,8 @@ def _setup(scenario: Scenario):
         overrides = {key: {"pose": base["pose"] + scenario.pose_override["append_to_pose"]}}
     data = PoseData(overrides=overrides)
     paid = Paid(ReplayBackend(data))
-    return data, paid, scenario.wrap(paid), recorded_checker()
+    truth = recorded_checker()                    # the hand ratings always decide whether an approved image was right
+    return data, paid, scenario.wrap(paid), (make_checker("vision") if CHECKER_KIND == "vision" else truth), truth
 
 
 def _submitted_file(messages: list[dict[str, Any]]) -> str | None:
@@ -104,7 +108,7 @@ def _row(arm: str, scenario: Scenario, outcome: str, steps: int, cost: float, pa
 
 
 def run_harness(scenario: Scenario, model: Any, tmp: Path) -> dict[str, Any]:
-    data, paid, backend, checker = _setup(scenario)
+    data, paid, backend, checker, truth = _setup(scenario)
     base = PoseSettings(data=data, backend=backend, checker=checker)
     settings = replace(base, limits=replace(base.limits, **scenario.limits))
     store = StateStore(tmp / "state.sqlite")
@@ -117,13 +121,13 @@ def run_harness(scenario: Scenario, model: Any, tmp: Path) -> dict[str, Any]:
     except KeyboardInterrupt:
         restarts = 1
         result = make().run("run")                    # a new process would do exactly this
-    outcome = _classify(result.status, result.stop_reason, store.messages("run"), tmp / "runs" / "run", data, checker, scenario)
+    outcome = _classify(result.status, result.stop_reason, store.messages("run"), tmp / "runs" / "run", data, truth, scenario)
     store.close()
     return _row("harness", scenario, outcome, result.steps, result.cost_usd, paid, time.monotonic() - started, restarts)
 
 
 def run_baseline(scenario: Scenario, model: Any, tmp: Path) -> dict[str, Any]:
-    data, paid, backend, checker = _setup(scenario)
+    data, paid, backend, checker, truth = _setup(scenario)
     tools = build_tools(data, backend, checker)
     model = Saboteur(model, scenario.sabotage) if scenario.sabotage else model
     task = {"page": scenario.page, "figure": scenario.figure}
@@ -137,7 +141,7 @@ def run_baseline(scenario: Scenario, model: Any, tmp: Path) -> dict[str, Any]:
         workdir = tmp / "try2"
         result = run_simple_loop(model, tools, workdir, task, system=SYSTEM_PROMPT, user=user)
     steps, cost = steps + result.steps, cost + result.cost_usd
-    outcome = _classify(result.status, result.stop_reason, result.messages, workdir, data, checker, scenario)
+    outcome = _classify(result.status, result.stop_reason, result.messages, workdir, data, truth, scenario)
     return _row("simple loop", scenario, outcome, steps, cost, paid, time.monotonic() - started, restarts)
 
 
@@ -156,8 +160,11 @@ def main() -> int:
     parser.add_argument("--model", default="policy")
     parser.add_argument("--budget", type=float, default=0.50, help="upper bound for model cost of this evaluation in USD")
     parser.add_argument("--only", default="")
+    parser.add_argument("--checker", choices=["recorded", "vision"], default="recorded", help="vision: the agent works with the real image check (costs a little)")
     args = parser.parse_args()
     load_env(ROOT / ".env")
+    global CHECKER_KIND
+    CHECKER_KIND = args.checker
     model = Metered(make_model(args.model), args.budget)
     chosen = [s for s in SCENARIOS if not args.only or s.key in args.only.split(",")]
     rows: list[dict[str, Any]] = []
@@ -173,8 +180,8 @@ def main() -> int:
     summary = {arm: summarize([r for r in rows if r["arm"] == arm]) for arm in ("harness", "simple loop")}
     print(json.dumps(summary, indent=2))
     RESULTS.mkdir(parents=True, exist_ok=True)
-    name = args.model.replace("/", "_").replace(":", "_")
-    (RESULTS / f"agent_{name}.json").write_text(json.dumps({"model": args.model, "model_cost_usd": round(model.spent_usd, 4), "summary": summary, "rows": rows}, indent=2), encoding="utf-8")
+    name = args.model.replace("/", "_").replace(":", "_") + ("_vision" if args.checker == "vision" else "")
+    (RESULTS / f"agent_{name}.json").write_text(json.dumps({"model": args.model, "checker": args.checker, "model_cost_usd": round(model.spent_usd, 4), "summary": summary, "rows": rows}, indent=2), encoding="utf-8")
     return 0
 
 

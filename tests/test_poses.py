@@ -53,6 +53,23 @@ def test_wrong_direction_is_repaired_by_mirroring(tmp_path):
     assert result.cost_usd == pytest.approx(0.04)          # one paid image, the repair was free
 
 
+def test_cut_off_figure_is_found_by_measuring_not_by_the_model(tmp_path):
+    from PIL import Image
+
+    from workflow.poses.checker import judge, measure
+
+    source = PoseData().recording(17, "lotti", 1)
+    whole = measure(source)
+    picture = Image.open(source).convert("RGB")
+    width, height = picture.size
+    cut = tmp_path / "cut.png"
+    picture.crop((0, 0, width, int(height * 0.7))).save(cut)          # the lower part of the figure is missing
+    says_incomplete = {"facing": "left", "full_body": False, "hands_ok": True, "notes": ""}
+    says_complete = {**says_incomplete, "full_body": True}
+    assert judge("left", says_incomplete, whole) == []                 # a sitting figure: the model's doubt does not fail it
+    assert judge("left", says_complete, measure(cut)) == ["figure is cut off or touches the image edge"]
+
+
 def test_unchecked_or_failed_image_cannot_be_submitted(tmp_path):
     steps = [gen(1), submit("p04_lotti_a1.png"), check("p04_lotti_a1.png"), submit("p04_lotti_a1.png"), tool_call("hand_over", {"reason": "No image passed."})]
     asked = []
