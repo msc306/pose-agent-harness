@@ -214,7 +214,7 @@ Three runs on 2026-12-08/09 with nothing recorded: `claude-haiku-5.5` controls, 
 | page 25, Milo | back view | 2 | 1: "faces right", 2: "unclear" | handed over | 8 | $0.084 | 98 s |
 
 - Pages 11 and 4 came out right on the first image, and the check agreed with what a person sees.
-- Page 25 is a false alarm of the check, not a bad image: both attempts show Milo from behind with the head turned to the right, as the scene asks. The check read the first as "right" and contradicted itself on the second (back for the picture, left for its mirror image). This is the weakness already seen in the recordings: a back view with a turned head.
+- Page 25 is a false alarm of the check, not a bad image: both attempts show Milo from behind with the head turned to the right, as the scene asks, and the author rated both as usable. The check read the first as "right" and contradicted itself on the second (back for the picture, left for its mirror image). This is the weakness already seen in the recordings: a back view with a turned head.
 - The harness did what it is built for in that case: one correction with the reason passed on, then no third paid image, but a hand-over with both files for a person to decide. The price of the false alarm was one extra image ($0.04).
 - Three runs are a demonstration that the live path works, not a measurement.
 
