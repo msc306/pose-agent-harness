@@ -201,6 +201,23 @@ A model name that starts with `local/` is sent to an OpenAI-compatible server on
 - The small Gemma answers "viewer" for almost every picture and is of no use here.
 - The check model stays Gemini. A local model is a real option for the direction question; the hands question rests on a single faulty image and needs more examples before any model can be trusted with it.
 
+### 3. Live run: real images through ComfyUI
+
+Three runs on 2026-12-08/09 with nothing recorded: `claude-haiku-5.5` controls, the images come from gpt-image-2 through a ComfyUI workflow on the author's machine, `gemini-3.1-flash-lite` checks them. Every image and every result was approved by hand on the command line (`run.py approve <run>`); the harness waited overnight for that.
+
+![The four generated images: page 11 Milo, page 4 Lotti, page 25 Milo attempt 1 and 2](docs/live_runs.jpg)
+
+| Run | Wanted | Images | Check | Outcome | Steps | Cost | Time |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| page 11, Milo | faces right | 1 | passed | approved | 4 | $0.042 | 140 s |
+| page 4, Lotti | faces left | 1 | passed | approved | 4 | $0.042 | 68 s |
+| page 25, Milo | back view | 2 | 1: "faces right", 2: "unclear" | handed over | 8 | $0.084 | 98 s |
+
+- Pages 11 and 4 came out right on the first image, and the check agreed with what a person sees.
+- Page 25 is a false alarm of the check, not a bad image: both attempts show Milo from behind with the head turned to the right, as the scene asks. The check read the first as "right" and contradicted itself on the second (back for the picture, left for its mirror image). This is the weakness already seen in the recordings: a back view with a turned head.
+- The harness did what it is built for in that case: one correction with the reason passed on, then no third paid image, but a hand-over with both files for a person to decide. The price of the false alarm was one extra image ($0.04).
+- Three runs are a demonstration that the live path works, not a measurement.
+
 ### Choice of the controlling model
 
 Needed: tool calling and image input, as cheap as possible. Prices from the OpenRouter model list of 2026-12-07, USD per million tokens (in / out):
@@ -227,7 +244,7 @@ A run needs roughly 50,000 input and 3,000 output tokens, which is below one cen
 
 - The image check missed no fault with the chosen model and prompt, but on 58 cases of one book, with 2 false alarms (6 with the mirror rule), without a held-out set and with a single faulty-hands image (see evaluation 2). The human approval stays the safeguard that counts.
 - The recordings contain no real direction fault (the two that were rated as such turned out to be rating errors), so the repair by mirroring is tested on a constructed fault: the recorded image is delivered mirrored and marked as such.
-- The live image path (ComfyUI) is implemented but unmeasured; the evaluation uses recorded images.
+- The live image path (ComfyUI) has run three times (see evaluation 3); all numbers in evaluations 1 and 2 come from recorded images. In the live run the check rejected two usable back views.
 - One figure per run. A page with two figures is two runs; placing the figures into the page (and checking that the book's gutter stays free) is an optional further step, see `PLAN.md`.
 - The image check judges direction and hands (the model) and whether the figure is cut off (code), not likeness to the reference drawing. An almost frontal figure can come out as "unclear" and then needs a person.
 
