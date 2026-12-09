@@ -79,7 +79,12 @@ class OpenRouterModel:
             with urllib.request.urlopen(request, timeout=self.timeout) as response:
                 body = json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", errors="replace")[:500]
+            detail = exc.read().decode("utf-8", errors="replace")
+            try:                                        # keep the provider's message, drop account details from the body
+                detail = str(json.loads(detail)["error"]["message"])
+            except (ValueError, KeyError, TypeError):
+                pass
+            detail = detail[:300]
             raise ModelError(f"OpenRouter HTTP {exc.code}: {detail}", transient=exc.code in (408, 429, 500, 502, 503, 504)) from exc
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             raise ModelError(f"OpenRouter not reachable: {exc}", transient=True) from exc

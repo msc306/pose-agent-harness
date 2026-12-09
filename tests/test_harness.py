@@ -156,6 +156,9 @@ def test_trace_records_requests_tools_and_costs_but_no_image_data(tmp_path):
     kinds = [e["event"] for e in events]
     for kind in ("run_started", "model_request", "model_response", "tool_call", "tool_result", "run_finished"):
         assert kind in kinds
+    response = next(e for e in events if e["event"] == "model_response")
+    assert {"cost_usd", "prompt_tokens", "completion_tokens", "latency_s"} <= response.keys()
+    assert "duration_s" in next(e for e in events if e["event"] == "tool_result")
     trace = harness.trace("r1")
     trace.event("note", picture="data:image/png;base64," + "A" * 5000, text="x" * 5000)
     last = trace.read()[-1]

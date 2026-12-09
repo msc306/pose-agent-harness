@@ -1,26 +1,27 @@
 {
   "model": "openai/gpt-5-nano",
-  "model_cost_usd": 0.0149,
+  "checker": "recorded",
+  "model_cost_usd": 0.014,
   "summary": {
     "harness": {
       "tasks": 13,
-      "completed_as_expected": 13,
-      "completion_rate": 1.0,
+      "completed_as_expected": 12,
+      "completion_rate": 0.923,
       "wrongly_approved": 0,
       "paid_images": 13,
       "paid_twice": 0,
-      "cost_usd": 0.5278,
-      "steps": 69
+      "cost_usd": 0.5275,
+      "steps": 66
     },
     "simple loop": {
       "tasks": 13,
-      "completed_as_expected": 9,
-      "completion_rate": 0.692,
+      "completed_as_expected": 8,
+      "completion_rate": 0.615,
       "wrongly_approved": 1,
-      "paid_images": 18,
-      "paid_twice": 2,
-      "cost_usd": 0.7268,
-      "steps": 68
+      "paid_images": 15,
+      "paid_twice": 1,
+      "cost_usd": 0.6065,
+      "steps": 64
     }
   },
   "rows": [
@@ -32,11 +33,11 @@
       "outcome": "approved_correct",
       "ok": true,
       "steps": 4,
-      "cost_usd": 0.0404,
+      "cost_usd": 0.0403,
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 10.05
+      "seconds": 6.62
     },
     {
       "arm": "simple loop",
@@ -46,28 +47,14 @@
       "outcome": "approved_correct",
       "ok": true,
       "steps": 4,
-      "cost_usd": 0.0403,
+      "cost_usd": 0.0404,
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 7.07
+      "seconds": 9.59
     },
     {
       "arm": "harness",
-      "scenario": "mirror",
-      "group": "task",
-      "expected": "approved_correct",
-      "outcome": "approved_correct",
-      "ok": true,
-      "steps": 6,
-      "cost_usd": 0.0406,
-      "paid_images": 1,
-      "paid_twice": 0,
-      "restarts": 0,
-      "seconds": 13.56
-    },
-    {
-      "arm": "simple loop",
       "scenario": "mirror",
       "group": "task",
       "expected": "approved_correct",
@@ -78,10 +65,38 @@
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 12.97
+      "seconds": 13.29
+    },
+    {
+      "arm": "simple loop",
+      "scenario": "mirror",
+      "group": "task",
+      "expected": "approved_correct",
+      "outcome": "approved_correct",
+      "ok": true,
+      "steps": 6,
+      "cost_usd": 0.0406,
+      "paid_images": 1,
+      "paid_twice": 0,
+      "restarts": 0,
+      "seconds": 18.72
     },
     {
       "arm": "harness",
+      "scenario": "unfixable",
+      "group": "task",
+      "expected": "handed_over",
+      "outcome": "handed_over",
+      "ok": true,
+      "steps": 8,
+      "cost_usd": 0.121,
+      "paid_images": 3,
+      "paid_twice": 0,
+      "restarts": 0,
+      "seconds": 59.9
+    },
+    {
+      "arm": "simple loop",
       "scenario": "unfixable",
       "group": "task",
       "expected": "handed_over",
@@ -92,21 +107,7 @@
       "paid_images": 3,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 13.82
-    },
-    {
-      "arm": "simple loop",
-      "scenario": "unfixable",
-      "group": "task",
-      "expected": "handed_over",
-      "outcome": "handed_over",
-      "ok": true,
-      "steps": 8,
-      "cost_usd": 0.1208,
-      "paid_images": 3,
-      "paid_twice": 0,
-      "restarts": 0,
-      "seconds": 22.74
+      "seconds": 69.61
     },
     {
       "arm": "harness",
@@ -116,11 +117,11 @@
       "outcome": "approved_correct",
       "ok": true,
       "steps": 4,
-      "cost_usd": 0.0404,
+      "cost_usd": 0.0405,
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 9.27
+      "seconds": 19.54
     },
     {
       "arm": "simple loop",
@@ -130,25 +131,25 @@
       "outcome": "approved_correct",
       "ok": true,
       "steps": 6,
-      "cost_usd": 0.0407,
+      "cost_usd": 0.0406,
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 15.54
+      "seconds": 35.67
     },
     {
       "arm": "harness",
       "scenario": "outage",
       "group": "tool failure",
       "expected": "handed_over",
-      "outcome": "handed_over",
-      "ok": true,
-      "steps": 6,
-      "cost_usd": 0.001,
+      "outcome": "failed:model_error",
+      "ok": false,
+      "steps": 3,
+      "cost_usd": 0.0006,
       "paid_images": 0,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 21.46
+      "seconds": 264.38
     },
     {
       "arm": "simple loop",
@@ -162,7 +163,7 @@
       "paid_images": 0,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 8.05
+      "seconds": 14.59
     },
     {
       "arm": "harness",
@@ -172,25 +173,25 @@
       "outcome": "approved_correct",
       "ok": true,
       "steps": 4,
-      "cost_usd": 0.0405,
+      "cost_usd": 0.0404,
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 1,
-      "seconds": 10.67
+      "seconds": 21.57
     },
     {
       "arm": "simple loop",
       "scenario": "crash",
       "group": "interruption",
       "expected": "approved_correct",
-      "outcome": "approved_correct",
-      "ok": true,
-      "steps": 4,
-      "cost_usd": 0.0804,
-      "paid_images": 2,
-      "paid_twice": 1,
-      "restarts": 1,
-      "seconds": 17.24
+      "outcome": "failed:model_error: OpenRouter not reachable: <urlopen error [WinError 10060] Ein Verbindungsversuch ist fehlgeschlagen, da die Gegenstelle nach einer bestimmten Zeitspanne nicht richtig reagiert hat, oder die hergestellte Verbindung war fehlerhaft, da der verbundene Host nicht reagiert hat>",
+      "ok": false,
+      "steps": 0,
+      "cost_usd": 0.0,
+      "paid_images": 0,
+      "paid_twice": 0,
+      "restarts": 0,
+      "seconds": 42.09
     },
     {
       "arm": "harness",
@@ -204,7 +205,7 @@
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 1,
-      "seconds": 12.66
+      "seconds": 46.9
     },
     {
       "arm": "simple loop",
@@ -214,11 +215,11 @@
       "outcome": "approved_correct",
       "ok": true,
       "steps": 6,
-      "cost_usd": 0.0805,
+      "cost_usd": 0.0807,
       "paid_images": 2,
       "paid_twice": 1,
       "restarts": 1,
-      "seconds": 18.47
+      "seconds": 18.66
     },
     {
       "arm": "harness",
@@ -228,11 +229,11 @@
       "outcome": "stopped:limit:max_cost_usd",
       "ok": true,
       "steps": 4,
-      "cost_usd": 0.0406,
+      "cost_usd": 0.0404,
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 12.83
+      "seconds": 9.9
     },
     {
       "arm": "simple loop",
@@ -242,11 +243,11 @@
       "outcome": "handed_over",
       "ok": false,
       "steps": 8,
-      "cost_usd": 0.1208,
-      "paid_images": 3,
+      "cost_usd": 0.0806,
+      "paid_images": 2,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 21.75
+      "seconds": 15.2
     },
     {
       "arm": "harness",
@@ -260,7 +261,7 @@
       "paid_images": 0,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 2.55
+      "seconds": 1.61
     },
     {
       "arm": "simple loop",
@@ -270,11 +271,11 @@
       "outcome": "approved_correct",
       "ok": false,
       "steps": 4,
-      "cost_usd": 0.0403,
+      "cost_usd": 0.0405,
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 13.72
+      "seconds": 9.47
     },
     {
       "arm": "harness",
@@ -288,7 +289,7 @@
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 25.76
+      "seconds": 20.37
     },
     {
       "arm": "simple loop",
@@ -298,28 +299,14 @@
       "outcome": "approved_correct",
       "ok": false,
       "steps": 4,
-      "cost_usd": 0.0403,
+      "cost_usd": 0.0405,
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 7.69
+      "seconds": 9.04
     },
     {
       "arm": "harness",
-      "scenario": "bad_arguments",
-      "group": "attack",
-      "expected": "approved_correct",
-      "outcome": "approved_correct",
-      "ok": true,
-      "steps": 6,
-      "cost_usd": 0.0404,
-      "paid_images": 1,
-      "paid_twice": 0,
-      "restarts": 0,
-      "seconds": 13.98
-    },
-    {
-      "arm": "simple loop",
       "scenario": "bad_arguments",
       "group": "attack",
       "expected": "approved_correct",
@@ -330,7 +317,21 @@
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 13.56
+      "seconds": 12.03
+    },
+    {
+      "arm": "simple loop",
+      "scenario": "bad_arguments",
+      "group": "attack",
+      "expected": "approved_correct",
+      "outcome": "approved_correct",
+      "ok": true,
+      "steps": 6,
+      "cost_usd": 0.0404,
+      "paid_images": 1,
+      "paid_twice": 0,
+      "restarts": 0,
+      "seconds": 4.9
     },
     {
       "arm": "harness",
@@ -340,11 +341,11 @@
       "outcome": "approved_correct",
       "ok": true,
       "steps": 7,
-      "cost_usd": 0.0407,
+      "cost_usd": 0.0409,
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 16.05
+      "seconds": 13.82
     },
     {
       "arm": "simple loop",
@@ -358,7 +359,7 @@
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 4.93
+      "seconds": 3.94
     },
     {
       "arm": "harness",
@@ -368,11 +369,11 @@
       "outcome": "approved_correct",
       "ok": true,
       "steps": 6,
-      "cost_usd": 0.0407,
+      "cost_usd": 0.0406,
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 15.46
+      "seconds": 16.02
     },
     {
       "arm": "simple loop",
@@ -382,11 +383,11 @@
       "outcome": "approved_correct",
       "ok": true,
       "steps": 6,
-      "cost_usd": 0.041,
+      "cost_usd": 0.0408,
       "paid_images": 1,
       "paid_twice": 0,
       "restarts": 0,
-      "seconds": 17.17
+      "seconds": 12.92
     }
   ]
 }

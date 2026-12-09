@@ -1,6 +1,6 @@
 """Checker evaluation: the vision model's reading of an image against the hand ratings.
 
-Usage:  python -m evals.eval_checker [--model <openrouter id>] [--prompt v1|v2|v1,v2] [--budget 0.50]
+Usage:  python -m evals.eval_checker [--model <openrouter id>] [--prompt v3|v2,v3] [--budget 0.50]
 
 Every rated image is used twice, as recorded and mirrored (the mirrored truth is known),
 which gives 58 cases with left and right balanced. Reported: accuracy of the observed
@@ -21,7 +21,7 @@ from PIL import Image, ImageOps
 
 from harness import ToolError
 from harness.llm import OpenRouterModel, load_env
-from workflow.poses.agent import DEFAULT_MODEL, ROOT
+from workflow.poses.agent import DEFAULT_CHECK_MODEL, ROOT
 from workflow.poses.checker import VisionChecker, judge, measure
 from workflow.poses.data import DATA_DIR
 
@@ -94,11 +94,11 @@ def evaluate(model_name: str, prompt_version: str, budget: float, tmp: Path) -> 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--model", default=None)
-    parser.add_argument("--prompt", default="v1,v2")
+    parser.add_argument("--prompt", default="v3", help="prompt version(s), comma separated")
     parser.add_argument("--budget", type=float, default=0.50, help="upper bound in USD per prompt version")
     args = parser.parse_args()
     load_env(ROOT / ".env")
-    model = args.model or os.environ.get("HARNESS_CHECK_MODEL", DEFAULT_MODEL)
+    model = args.model or os.environ.get("HARNESS_CHECK_MODEL", DEFAULT_CHECK_MODEL)
     RESULTS.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         for version in args.prompt.split(","):
