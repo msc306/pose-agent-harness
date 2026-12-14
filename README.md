@@ -2,9 +2,11 @@
 
 **Showcase:** https://showcase.turingcollege.com/project/b9dd7b50-0e8b-47c7-8a48-2d47cab76381
 
+Public mirror of the capstone submission at Turing College. The task description of the course is not included.
+
 **What it is.** A small, reusable agent harness in Python, shown on one narrow job from a real picture-book production: for one page of the book, get a figure illustration that faces the right way, check it, repair it if possible, and put it in front of a human for approval. **The problem.** A plain agent loop is fine until something goes wrong: the process dies after an image was paid for, the image service is down, the model skips the quality check or asks for a file it has no business with. Then money is spent twice, faulty images reach the book, and nobody can tell afterwards what happened. **How it works.** A tool-calling model (via OpenRouter) decides the next step; the harness around it saves every step to SQLite, validates every tool call, enforces fixed rules and limits (steps, time, cost, attempts), asks a human before consequential actions, and writes a trace of every model request and tool call. An interrupted run, or one that waits for a person, continues from its last checkpoint without repeating finished or paid work. The harness is compared against a simple loop without checkpoints on 13 tasks that include failing tools, interrupted runs and attacks.
 
-Capstone case: **Case 5, "Agent harness for multi-step tasks"**, as published on the current module page. (The copy of the task description in this repository, `AE.CAP_afa.md`, is an older version with a different numbering.)
+Capstone case: **Case 5, "Agent harness for multi-step tasks"**, as published on the current module page.
 
 ## The job
 
