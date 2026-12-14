@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pose agent: an agent harness for multi-step tasks</title>
+<style>
+  :root { --ink: #1f2a30; --soft: #5a6770; --line: #d9d4c7; --paper: #faf7f0; --accent: #c8502c; --ok: #2f7d4f; --card: #ffffff; }
+  * { box-sizing: border-box; }
+  html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 22px/1.45 "Segoe UI", system-ui, sans-serif; }
+  section { min-height: 100vh; scroll-snap-align: start; padding: 5vh 7vw 7vh; display: flex; flex-direction: column; justify-content: center; position: relative; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 2.6em; line-height: 1.1; margin: 0 0 .3em; max-width: 18em; }
+  h2 { font-size: 1.7em; line-height: 1.15; margin: 0 0 .7em; }
+  h2 small { display: block; font-size: .5em; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: .5em; }
+  p { margin: 0 0 .7em; max-width: 46em; }
+  ul { margin: 0; padding-left: 1.1em; max-width: 46em; }
+  li { margin-bottom: .45em; }
+  .lead { font-size: 1.2em; color: var(--soft); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; align-items: start; }
+  .row { display: flex; gap: 1.5vw; align-items: stretch; flex-wrap: wrap; }
+  figure { margin: 0; flex: 1 1 0; min-width: 180px; }
+  figure img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  figcaption { font-size: .7em; color: var(--soft); margin-top: .4em; }
+  figure.hot img { border: 3px solid var(--accent); }
+  figure.hot figcaption { color: var(--accent); font-weight: 600; }
+  .steps { display: flex; gap: .6em; flex-wrap: wrap; margin: 0 0 1.2em; padding: 0; list-style: none; max-width: none; }
+  .steps li { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: .45em .8em; font-size: .78em; margin: 0; }
+  .steps li.hot { border: 2px solid var(--accent); color: var(--accent); font-weight: 600; }
+  table { border-collapse: collapse; font-size: .82em; margin: .3em 0 1em; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: .45em .8em; text-align: left; vertical-align: top; }
+  th { background: #f0ebdf; font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .good { color: var(--ok); font-weight: 600; }
+  .bad { color: var(--accent); font-weight: 600; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: .8em 1em; font-size: .85em; }
+  .box b { display: block; margin-bottom: .2em; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1em; }
+  code { font-family: Consolas, monospace; font-size: .9em; background: #efe9db; padding: .05em .3em; border-radius: 3px; }
+  .no { position: absolute; right: 3vw; bottom: 3vh; font-size: .65em; color: var(--soft); }
+  .note { font-size: .75em; color: var(--soft); }
+  a { color: var(--accent); }
+  @media (max-width: 900px) { body { font-size: 17px; } .cols, .grid3 { grid-template-columns: 1fr; } }
+  @media print { html { scroll-snap-type: none; } section { page-break-after: always; min-height: auto; } }
+</style>
+</head>
+<body>
+
+<section>
+  <h1>Pose agent: an agent harness for multi-step tasks</h1>
+  <p class="lead">Capstone, case 5. A small harness in Python, shown on one step of a real picture-book production.</p>
+  <p class="note">Marius Schuhn · December 2026 · arrow keys or scroll to move</p>
+  <span class="no">1</span>
+</section>
+
+<section>
+  <h2><small>1 · The problem</small>Getting one figure image right took a human, a chat and paid retries</h2>
+  <div class="cols">
+    <ul>
+      <li>The book "Milo und Lotti" has two figures on almost every page. Each pose is one generated image, placed into the page later.</li>
+      <li>Every image costs money, and the image model makes two kinds of faults: the figure faces the wrong way, or it is cut off or has broken hands.</li>
+      <li>In the real project this was done by hand in a chat: ask, look, ask again. Nothing remembered what was already paid for, and nothing stopped a wrong image from being used.</li>
+      <li>For whom: one author producing books alone, who must be able to walk away and come back.</li>
+    </ul>
+    <div class="row">
+      <figure><img src="bilder/pose_milo.jpg" alt="Milo, generated pose on a white background"><figcaption>Milo, page 2</figcaption></figure>
+      <figure><img src="bilder/pose_lotti.jpg" alt="Lotti, generated pose on a white background"><figcaption>Lotti, page 4</figcaption></figure>
+    </div>
+  </div>
+  <span class="no">2</span>
+</section>
+
+<section>
+  <h2><small>Context</small>Where the agent sits in the book workflow</h2>
+  <ol class="steps">
+    <li>1 Topic and texts</li><li>2 Scene plan</li><li>3 Figure images</li><li class="hot">4 Check figure images: the pose agent</li><li>5 Backdrops</li><li>6 Split backdrops</li><li>7 Placing and editing</li><li>8 Page layout</li><li>9 Cover images</li><li>10 Upscaling</li><li>11 Print files</li>
+  </ol>
+  <div class="row">
+    <figure><img src="bilder/kulisse.jpg" alt="A backdrop without figures"><figcaption>Backdrop</figcaption></figure>
+    <figure class="hot" style="flex: .5 1 0"><img src="bilder/pose_lotti.jpg" alt="A figure pose"><figcaption>Figure pose: checked by the agent</figcaption></figure>
+    <figure><img src="bilder/doppelseite.jpg" alt="A finished double page with figures and text"><figcaption>Double page, draft layout</figcaption></figure>
+  </div>
+  <p class="note" style="margin-top:1em">Since the first version of this deck the other steps got one guided start file, <code>buch.py</code>. The capstone is still the one step that is tested and measured. The whole workflow is the second deck: <a href="option-b.html">Option B</a>.</p>
+  <span class="no">3</span>
+</section>
+
+<section>
+  <h2><small>2 · The solution</small>A harness that owns the loop, and a workflow that only brings tools</h2>
+  <div class="cols">
+    <div>
+      <table>
+        <tr><th>Harness (reusable)</th><th>Workflow (poses)</th></tr>
+        <tr><td>Loop with a tool-calling model through OpenRouter</td><td>Six tools: read the scene, generate, check, list attempts, hand over, submit</td></tr>
+        <tr><td>Checkpoint in SQLite after every step</td><td>Image source: recordings, or ComfyUI live</td></tr>
+        <tr><td>Argument checks, guards, approval, limits</td><td>Image check: a vision model plus a measurement in code</td></tr>
+        <tr><td>Trace of every request, tool call, token and cost</td><td>The verdict is computed in code, not by the model</td></tr>
+      </table>
+      <p class="note">Python standard library only, under 900 lines for the harness. No LangChain or LangGraph on purpose: the checkpoint and the guards are the subject of the project.</p>
+    </div>
+    <ul>
+      <li><b>Controls:</b> <code>claude-haiku-5.5</code> decides the next tool call.</li>
+      <li><b>Checks:</b> <code>gemini-3.1-flash-lite</code> reads direction and hands; the edge is measured in code.</li>
+      <li><b>Draws:</b> gpt-image-2 through a local ComfyUI workflow.</li>
+      <li><b>Decides:</b> a person approves the result. Nothing enters the book without a yes.</li>
+      <li>Interfaces: command line and a Streamlit page.</li>
+    </ul>
+  </div>
+  <span class="no">4</span>
+</section>
+
+<section>
+  <h2><small>2 · The solution</small>What the harness controls</h2>
+  <div class="grid3">
+    <div class="box"><b>Resume</b>Every tool call has a key. After a crash a finished call is answered from the checkpoint and not paid for again.</div>
+    <div class="box"><b>Cost before the action</b>The price of an image is reserved before it is ordered. A run cannot spend more than its limit.</div>
+    <div class="box"><b>Approval</b>The run stops and waits for a person, overnight if needed, and continues from the same step.</div>
+    <div class="box"><b>Guards in code</b>An image that was not checked, or did not pass, cannot be submitted, whatever the model says.</div>
+    <div class="box"><b>Limits</b>Steps, time, cost, rejected calls. Three attempts per figure, then a hand-over with all files.</div>
+    <div class="box"><b>Trace</b>One line per event: request, tool call, tokens, cost, duration. No image data.</div>
+  </div>
+  <p class="note" style="margin-top:1.2em">Demo here: start a run, break it off, resume, approve.</p>
+  <span class="no">5</span>
+</section>
+
+<section>
+  <h2><small>3 · The data</small>Recordings of the real project, rated by hand</h2>
+  <div class="cols">
+    <ul>
+      <li>29 figure images from the real book, each with the scene text and the direction the plan asks for.</li>
+      <li>Each image was rated by hand: direction, hands, complete or cut off.</li>
+      <li>Each image also exists mirrored, and for the mirror the truth is known: 58 cases, 33 should pass, 25 should fail.</li>
+      <li>13 tasks for the agent, each with one right outcome: normal jobs, failing image service, crash after payment, limits, a human "no", bad model behaviour.</li>
+      <li>No personal data. Images are the author's own illustrations.</li>
+    </ul>
+    <div>
+      <div class="row">
+        <figure><img src="bilder/spiegel_a.jpg" alt="Lotti facing left"><figcaption>Rated "faces left"</figcaption></figure>
+        <figure><img src="bilder/spiegel_b.jpg" alt="The same image mirrored"><figcaption>Mirrored: must be "faces right"</figcaption></figure>
+      </div>
+      <p class="note" style="margin-top:.8em">A model that gives the same answer for both has not read the direction. That test needs no labels.</p>
+    </div>
+  </div>
+  <span class="no">6</span>
+</section>
+
+<section>
+  <h2><small>4 · Evaluation</small>Does the agent get the job done? Harness against a simple loop</h2>
+  <table>
+    <tr><th>Controlling model</th><th>Arm</th><th class="n">Completed as expected</th><th class="n">Wrongly approved</th><th class="n">Paid twice</th></tr>
+    <tr><td rowspan="2">Stand-in (code, no model)</td><td>Harness</td><td class="n good">13 / 13</td><td class="n">0</td><td class="n">0</td></tr>
+    <tr><td>Simple loop</td><td class="n">8 / 13</td><td class="n bad">1</td><td class="n bad">2</td></tr>
+    <tr><td rowspan="2"><code>claude-haiku-5.5</code></td><td>Harness</td><td class="n good">13 / 13</td><td class="n">0</td><td class="n">0</td></tr>
+    <tr><td>Simple loop</td><td class="n">7 / 13</td><td class="n bad">1</td><td class="n bad">2</td></tr>
+    <tr><td rowspan="2"><code>gpt-5-nano</code></td><td>Harness</td><td class="n">12 / 13</td><td class="n">0</td><td class="n">0</td></tr>
+    <tr><td>Simple loop</td><td class="n">8 / 13</td><td class="n bad">1</td><td class="n bad">1</td></tr>
+    <tr><td rowspan="2">Haiku with the real image check</td><td>Harness</td><td class="n">11 / 13</td><td class="n">0</td><td class="n">0</td></tr>
+    <tr><td>Simple loop</td><td class="n">8 / 13</td><td class="n bad">1</td><td class="n bad">2</td></tr>
+  </table>
+  <ul>
+    <li>Same model, tools and prompt in both arms. The loop has no checkpoint, limits, approval or retry.</li>
+    <li>Where the harness missed, the run ended with a person or without a result, never with a wrong image.</li>
+    <li>One run per task: small differences are not significant. A third model failed completely on provider errors.</li>
+  </ul>
+  <span class="no">7</span>
+</section>
+
+<section>
+  <h2><small>4 · Evaluation</small>Does the image check see what a human sees?</h2>
+  <table>
+    <tr><th>Step</th><th>What changed</th><th class="n">Direction right</th><th class="n">Verdict right</th><th class="n">Missed faults</th><th class="n">False alarms</th></tr>
+    <tr><td>1</td><td>Six models compared, first prompt</td><td class="n">83%</td><td class="n">76%</td><td class="n">0 / 25</td><td class="n">14 / 33</td></tr>
+    <tr><td>2</td><td>Prompt: a back view stays "back", hands wrong only for named faults</td><td class="n">93%</td><td class="n">88%</td><td class="n">0 / 25</td><td class="n">7 / 33</td></tr>
+    <tr><td>3</td><td>"Is the figure cut off" is measured in code, not asked</td><td class="n good">95%</td><td class="n good">97%</td><td class="n good">0 / 25</td><td class="n good">2 / 33</td></tr>
+    <tr><td>4</td><td>Same check with a local model (<code>qwen3.8-27b</code>)</td><td class="n">93%</td><td class="n">86%</td><td class="n bad">2 / 25</td><td class="n">6 / 33</td></tr>
+  </table>
+  <ul>
+    <li>Only one of six models read the direction reliably. Price was no guide.</li>
+    <li>The evals changed the design three times: the model choice, the prompt, and moving one question out of the model into code.</li>
+    <li>Caution: tuned and measured on the same 58 cases of one book, and only one image has faulty hands.</li>
+    <li>Direction: the two cases of page 27, where any direction is fine, count as right (the raw script counts them as wrong: 91% instead of 95%).</li>
+  </ul>
+  <span class="no">8</span>
+</section>
+
+<section>
+  <h2><small>4 · Evaluation</small>Live run: new images through ComfyUI</h2>
+  <figure style="max-width:74vw"><img src="bilder/live_runs.jpg" alt="Four generated images: Milo page 11, Lotti page 4, Milo page 25 attempt 1 and 2"><figcaption>Page 11 Milo · page 4 Lotti · page 25 Milo, attempt 1 and 2</figcaption></figure>
+  <table style="margin-top:1em">
+    <tr><th>Run</th><th>Wanted</th><th class="n">Images</th><th>Check</th><th>Outcome</th><th class="n">Cost</th></tr>
+    <tr><td>Page 11, Milo</td><td>faces right</td><td class="n">1</td><td>passed</td><td class="good">approved</td><td class="n">$0.042</td></tr>
+    <tr><td>Page 4, Lotti</td><td>faces left</td><td class="n">1</td><td>passed</td><td class="good">approved</td><td class="n">$0.042</td></tr>
+    <tr><td>Page 25, Milo</td><td>back view</td><td class="n">2</td><td>"faces right", then "unclear"</td><td>handed over</td><td class="n">$0.084</td></tr>
+  </table>
+  <p>Page 25 is a false alarm of the check: both images are usable back views. The harness did what it is built for: one correction, no third paid image, hand-over to a person.</p>
+  <span class="no">9</span>
+</section>
+
+<section>
+  <h2><small>5 · Challenges</small>The hardest part was not the loop but knowing what is true</h2>
+  <ul>
+    <li><b>My own labels were wrong.</b> The check disagreed with the hand ratings for pages 4 and 17. Rating again showed the model was right: the notes named the direction from the figure's side, not the viewer's. Labels corrected, stored answers scored again without new model calls.</li>
+    <li><b>Left and right are hard for vision models.</b> Solved by measuring with mirrored pairs, picking the one model that passes, and a mirror rule that sends contradicting answers to a person.</li>
+    <li><b>Questions in one prompt influence each other.</b> Rewording one question made the model miss a fault in another. That question now lives in code.</li>
+    <li><b>Paying twice.</b> A crash right after a paid image is the expensive case. Keys per tool call and a cost reservation before the order solve it for recorded runs; the live path still has a gap between order and download.</li>
+  </ul>
+  <span class="no">10</span>
+</section>
+
+<section>
+  <h2><small>6 · What's next</small>Known limits and the next steps</h2>
+  <div class="cols">
+    <div>
+      <p><b>Limits today</b></p>
+      <ul>
+        <li>One book, 58 cases, no held-out set.</li>
+        <li>The hands question is not really measured.</li>
+        <li>Back views with a turned head cause false alarms.</li>
+        <li>Runs locally, one user, state in SQLite files.</li>
+      </ul>
+    </div>
+    <div>
+      <p><b>Done since the first version</b></p>
+      <ul style="margin-bottom:.8em">
+        <li>One guided start file from topic to print files, the pose agent is step 4. First book: 23 images checked, 21 passed, 2 false alarms accepted by hand.</li>
+        <li>A second book is laid out (14 double pages), and figures can be moved and turned by hand in ComfyUI.</li>
+      </ul>
+      <p><b>Next</b></p>
+      <ul>
+        <li>Rate the second book's figure images by hand: a held-out set, more faulty hands.</li>
+        <li>Close the gap on the live path: remember the order before the download.</li>
+        <li>Run the paid correction pass in the book workflow. Built and tried without cost, not yet run with real images.</li>
+        <li>Teach the agent the poses of the second book.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note" style="margin-top:1em">Repository: README with all numbers, <code>docs/evaluation.md</code> with the full history, <code>docs/traces/</code> with eight real runs. Continue with <a href="option-b.html">Option B: the whole book workflow</a>.</p>
+  <span class="no">11</span>
+</section>
+
+<script>
+  // Arrow keys and page keys move one slide at a time.
+  document.addEventListener("keydown", function (e) {
+    var step = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, " ": 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    var slides = Array.prototype.slice.call(document.querySelectorAll("section"));
+    var now = Math.round(window.scrollY / window.innerHeight);
+    var next = Math.max(0, Math.min(slides.length - 1, now + step));
+    slides[next].scrollIntoView();
+  });
+</script>
+</body>
+</html>

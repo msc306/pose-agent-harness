@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option B: the pose agent inside the whole book workflow</title>
+<style>
+  :root { --ink: #1f2a30; --soft: #5a6770; --line: #d9d4c7; --paper: #faf7f0; --accent: #c8502c; --ok: #2f7d4f; --card: #ffffff; }
+  * { box-sizing: border-box; }
+  html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 22px/1.45 "Segoe UI", system-ui, sans-serif; }
+  section { min-height: 100vh; scroll-snap-align: start; padding: 5vh 7vw 7vh; display: flex; flex-direction: column; justify-content: center; position: relative; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 2.6em; line-height: 1.1; margin: 0 0 .3em; max-width: 18em; }
+  h2 { font-size: 1.7em; line-height: 1.15; margin: 0 0 .7em; }
+  h2 small { display: block; font-size: .5em; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: .5em; }
+  p { margin: 0 0 .7em; max-width: 46em; }
+  ul { margin: 0; padding-left: 1.1em; max-width: 46em; }
+  li { margin-bottom: .45em; }
+  .lead { font-size: 1.2em; color: var(--soft); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 4vw; align-items: start; }
+  .row { display: flex; gap: 1.5vw; align-items: stretch; flex-wrap: wrap; }
+  figure { margin: 0; flex: 1 1 0; min-width: 180px; }
+  figure img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  figcaption { font-size: .7em; color: var(--soft); margin-top: .4em; }
+  .steps { display: flex; gap: .6em; flex-wrap: wrap; margin: 0 0 1.2em; padding: 0; list-style: none; max-width: none; }
+  .steps li { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: .45em .8em; font-size: .78em; margin: 0; }
+  .steps li.hot { border: 2px solid var(--accent); color: var(--accent); font-weight: 600; }
+  table { border-collapse: collapse; font-size: .82em; margin: .3em 0 1em; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: .45em .8em; text-align: left; vertical-align: top; }
+  th { background: #f0ebdf; font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .good { color: var(--ok); font-weight: 600; }
+  .bad { color: var(--accent); font-weight: 600; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: .8em 1em; font-size: .85em; }
+  .box b { display: block; margin-bottom: .2em; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1em; }
+  code { font-family: Consolas, monospace; font-size: .9em; background: #efe9db; padding: .05em .3em; border-radius: 3px; }
+  .no { position: absolute; right: 3vw; bottom: 3vh; font-size: .65em; color: var(--soft); }
+  .note { font-size: .75em; color: var(--soft); }
+  a { color: var(--accent); }
+  /* Text zones drawn over a backdrop */
+  .zonen { position: relative; }
+  .zonen span { position: absolute; border: 3px dashed var(--accent); background: rgba(255,255,255,.3); border-radius: 4px; }
+  .zonen b { display: inline-block; background: #fff; color: var(--ink); font-size: .58em; padding: .15em .45em; border-radius: 0 0 4px 0; }
+  @media (max-width: 900px) { body { font-size: 17px; } .cols, .grid3 { grid-template-columns: 1fr; } }
+  @media print { html { scroll-snap-type: none; } section { page-break-after: always; min-height: auto; } }
+</style>
+</head>
+<body>
+
+<section>
+  <h1>Option B: the pose agent inside the whole book workflow</h1>
+  <p class="lead">From a topic to the two print files, with one start file. The harness from Option A is one of eleven steps.</p>
+  <p class="note">Marius Schuhn · December 2026 · arrow keys or scroll to move · <a href="index.html">back to Option A</a></p>
+  <span class="no">1</span>
+</section>
+
+<section>
+  <h2><small>1 · The idea</small>A checked image is not yet a book</h2>
+  <div class="cols">
+    <ul>
+      <li>Option A solves one step: a figure image is generated, checked and only then approved.</li>
+      <li>A book needs ten more steps. Before, they were single scripts and ComfyUI files that only I could run in the right order.</li>
+      <li>Option B puts one guided start file around all of them: <code>python buch.py &lt;project&gt;</code>. It shows what is done, proposes the next step and names the cost before anything is paid.</li>
+      <li>The capstone repository stays unchanged. The book workflow uses it as a library.</li>
+    </ul>
+    <figure><img src="bilder/b_doppelseite.jpg" alt="A finished double page with backdrop, figures and both texts"><figcaption>One finished double page of the first book, "Milo und Lotti"</figcaption></figure>
+  </div>
+  <span class="no">2</span>
+</section>
+
+<section>
+  <h2><small>2 · The workflow</small>Eleven steps, one start file</h2>
+  <table>
+    <tr><th class="n">#</th><th>Step</th><th>Who does it</th><th>Result</th></tr>
+    <tr><td class="n">1</td><td>Topic and texts</td><td>Author with Claude</td><td>Briefing, texts</td></tr>
+    <tr><td class="n">2</td><td>Scene plan</td><td>Author with Claude</td><td>Poses and backdrops per page</td></tr>
+    <tr><td class="n">3</td><td>Figure images</td><td>ComfyUI, image model</td><td>One image per pose</td></tr>
+    <tr><td class="n bad">4</td><td class="bad">Check figure images</td><td>Pose agent (Option A)</td><td>Verdict per image, corrections</td></tr>
+    <tr><td class="n">5</td><td>Backdrops</td><td>ComfyUI, image model</td><td>One backdrop per double page</td></tr>
+    <tr><td class="n">6</td><td>Split backdrops (new)</td><td>ComfyUI, local</td><td>Empty backdrop and its movable objects as single images</td></tr>
+    <tr><td class="n">7</td><td>Placing and editing</td><td>Author, in ComfyUI or in a file</td><td>Position of figures, objects, text</td></tr>
+    <tr><td class="n">8</td><td>Page layout</td><td>Script</td><td>Finished double pages</td></tr>
+    <tr><td class="n">9</td><td>Cover images</td><td>ComfyUI, image model</td><td>Front and back</td></tr>
+    <tr><td class="n">10</td><td>Upscaling</td><td>ComfyUI, local</td><td>Three sizes</td></tr>
+    <tr><td class="n">11</td><td>Print files</td><td>Scribus, script</td><td>Two PDFs for KDP</td></tr>
+  </table>
+  <p class="note">Every step reads its state from the project folder. The start file can be closed at any point and opened again.</p>
+  <span class="no">3</span>
+</section>
+
+<section>
+  <h2><small>3 · The agent as a building block</small>Step 4: check, then correct on its own</h2>
+  <div class="cols">
+    <div>
+      <p><b>Check</b></p>
+      <ul>
+        <li>All figure images of a book go through the image check from Option A.</li>
+        <li>First book: 23 images, 21 passed, 2 rejected for the hands. I looked at both: usable, so I accepted them as false alarms. That decision is stored.</li>
+      </ul>
+    </div>
+    <div>
+      <p><b>Correct</b></p>
+      <ul>
+        <li>For rejected images the pose agent orders a new image, checks it and puts it into the page plan. The double page is laid out again.</li>
+        <li>One confirmation for the whole pass, a cost limit per image, at most one correction.</li>
+        <li>Nothing is overwritten: the new image is stored as <code>_v2</code> next to the old one.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note" style="margin-top:1em">Same harness, same guards, same trace as in Option A. New is only who gives the approval: here the order of the author, given once, instead of a question per image.</p>
+  <span class="no">4</span>
+</section>
+
+<section>
+  <h2><small>4 · Placing</small>Two ways to place a figure, kept in sync</h2>
+  <div class="cols">
+    <ul>
+      <li>The position of every figure and text lives in one file per book. The layout script reads it.</li>
+      <li><b>Way out:</b> the same data becomes one ComfyUI workflow per double page, with values for position, size, mirror and three rotations.</li>
+      <li><b>Way back:</b> what I change and save in ComfyUI is compared value by value with the last known state. Only what I moved goes back into the file. A backup is written first.</li>
+      <li>Tested on the running ComfyUI: position, size, font size and rotation of one figure arrived in the file; a second run found nothing to do. Tilt and pan were tested as a dry run only.</li>
+      <li>Not covered: objects of the backdrop that I move in ComfyUI stay in ComfyUI. The way back knows figures and texts only.</li>
+    </ul>
+    <div class="box">
+      <b>Why the way back matters</b>
+      Placing by numbers is slow. Placing by eye in ComfyUI is fast, but then the book and the preview drift apart. With the way back there is one truth again, and the layout script turns, tilts and pans a figure exactly as the ComfyUI node does.
+    </div>
+  </div>
+  <span class="no">5</span>
+</section>
+
+<section>
+  <h2><small>5 · Editing</small>New: every figure and every object can be moved by hand</h2>
+  <div class="cols">
+    <ul>
+      <li><b>Split backdrops:</b> each backdrop is cut into an empty backdrop and its movable objects. It runs locally, about three minutes per backdrop. Cars, pots and tools can then be moved, scaled, mirrored or hidden one by one.</li>
+      <li><b>Click field:</b> every figure and object node shows the double page as a small field. A click sets the position, the round handle turns. The field reacts only while its node is selected; otherwise the wheel zooms as usual.</li>
+      <li><b>Three axes:</b> turn in the plane, tilt and pan in space, by dragging with the Alt key or the right mouse button.</li>
+      <li><b>Load image:</b> one button shows the backdrop and the image inside the field. It loads only on click, so a workflow with twenty nodes stays fast.</li>
+      <li>Each workflow also shows the left and the right single page as a preview.</li>
+    </ul>
+    <figure><img src="bilder/b_klickfeld.jpg" alt="Two click fields in ComfyUI with the backdrop loaded, one object and one figure framed"><figcaption>Click fields of an object and of a figure, image loaded by button</figcaption></figure>
+  </div>
+  <p class="note">Checked by a browser script on a separate ComfyUI test instance. Not yet used by hand on a whole book.</p>
+  <span class="no">6</span>
+</section>
+
+<section>
+  <h2><small>6 · Backdrops</small>Text zones are part of the image order</h2>
+  <div class="cols">
+    <figure>
+      <div class="zonen"><img src="bilder/b_kulisse.jpg" alt="A backdrop with the two text zones marked">
+      <span style="left:2%; top:4%; width:46%; height:30%"><b>Zone 1: rhyme, dark text, no box</b></span>
+      <span style="left:50%; top:70%; width:50%; height:30%"><b>Zone 2: wooden sign with text</b></span></div>
+      <figcaption>The two zones, drawn onto a backdrop that was made before the rule existed</figcaption>
+    </figure>
+    <ul>
+      <li>Left page, top: the rhyme stands directly on the image. The area must be calm and light, also in night scenes.</li>
+      <li>Right page, bottom: a wooden sign with the second text. Since 11 December it loads with one fixed size in every workflow: the full width of the right page, the lower 30 percent.</li>
+      <li>No figure and no object that matters for the story may be in these zones.</li>
+      <li>The rule is now one paragraph that is added to every backdrop prompt, and the twelve scene prompts were rewritten to fit it.</li>
+      <li>35 backdrops were generated with the rule: 14 new ones for the first book, 21 for the second.</li>
+      <li>Not measured: whether the zones really stay free. On one page of the first book the sign at its fixed size covers the children's feet.</li>
+    </ul>
+  </div>
+  <span class="no">7</span>
+</section>
+
+<section>
+  <h2><small>7 · Print</small>From double pages to two files for KDP</h2>
+  <div class="cols">
+    <div>
+      <ul>
+        <li>Upscaling runs locally in ComfyUI, four times, and stores three sizes: 1254, 2526 and 5016 pixels page height.</li>
+        <li>Scribus builds both files from a script, without clicking.</li>
+        <li>A check measures the finished PDFs: page size, bleed, and whether any text is closer to the edge or the fold than KDP allows.</li>
+      </ul>
+      <table style="margin-top:.8em">
+        <tr><th>File</th><th class="n">Pages</th><th>Page size</th><th class="n">Texts too close to the edge</th></tr>
+        <tr><td>Inside</td><td class="n">30</td><td>219.07 × 222.25 mm</td><td class="n good">0</td></tr>
+        <tr><td>Cover</td><td class="n">1</td><td>439.94 × 222.25 mm, spine 1.79 mm</td><td class="n good">0</td></tr>
+      </table>
+    </div>
+    <figure style="flex: 0 1 auto; max-width: 23vw"><img src="bilder/b_umschlag.jpg" alt="Front cover image of the first book"><figcaption>Front cover image, first book</figcaption></figure>
+  </div>
+  <p class="note">The first check found three texts too close to the edge. They were moved in the page plan and the file was built again.</p>
+  <span class="no">8</span>
+</section>
+
+<section>
+  <h2><small>8 · A second book</small>Does it work for a book it was not built for?</h2>
+  <div class="cols">
+    <ul>
+      <li>All tools take the project name from their folder. A template folder holds the tools, the print settings and the style references; the start file copies what is missing and never overwrites.</li>
+      <li>Second book: "Umwelthelden Milo &amp; Lotti fahren mit dem Fahrrad", two stories, 14 double pages. Texts, scene plan, figures, 21 backdrops and the page layout exist.</li>
+      <li>New in this book: 24 animals as figures of their own, 8 to 11 per double page. Bicycles are cut out so that the backdrop shows between the spokes.</li>
+      <li>Open in this book: cover, upscaling and print files (steps 9 to 11).</li>
+      <li>A run without a conversation: one order file per book and <code>buch.py &lt;book&gt; lauf</code>. The rules of a book type live in a book profile.</li>
+    </ul>
+    <figure><img src="bilder/b_fahrrad.jpg" alt="A double page of the second book with cars in a traffic jam, animals and both texts"><figcaption>One double page of the second book, with animals placed as single figures</figcaption></figure>
+  </div>
+  <span class="no">9</span>
+</section>
+
+<section>
+  <h2><small>9 · Honest state</small>What is checked and what is not</h2>
+  <div class="cols">
+    <div>
+      <p><b class="good">Checked</b></p>
+      <ul>
+        <li>First book from the figure images to both print files, measured against the KDP sizes.</li>
+        <li>Second book from the texts to the page layout (steps 1 to 8), 14 double pages.</li>
+        <li>Way back from ComfyUI, on the running program, including rotation.</li>
+        <li>Click field, three rotations and "Load image": by a browser script and test renders on a test instance.</li>
+        <li>Layout script and ComfyUI node give the same image for the same tilt and pan.</li>
+        <li>Correction pass without cost, on a copy of the project with recorded images: one of two images corrected.</li>
+      </ul>
+    </div>
+    <div>
+      <p><b class="bad">Not checked</b></p>
+      <ul>
+        <li>The paid correction pass with real new images.</li>
+        <li>Steps 9 to 11 on any book other than the first.</li>
+        <li>The new editing tools by hand on a whole book, and tilt and pan through the real way back.</li>
+        <li>Whether the new backdrops keep the text zones free; nobody measured it.</li>
+        <li>One full run by hand through all eleven steps by someone who did not build it.</li>
+        <li>Page 4 of the first book is still open; I do that page myself.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note" style="margin-top:1em">Cost of the capstone work (pose agent) as of 9 December: roughly $1.40 of a limit of $3. The images of the second book are paid separately and are not in this number.</p>
+  <span class="no">10</span>
+</section>
+
+<section>
+  <h2><small>10 · What's next</small>What I learned, and the next steps</h2>
+  <div class="cols">
+    <div>
+      <p><b>Learned</b></p>
+      <ul>
+        <li>The harness was easy to reuse because it knows nothing about books. The book workflow only supplies the task and the approval.</li>
+        <li>Most work was not the agent but the state between the steps: what exists, what is paid, what the author changed by hand.</li>
+        <li>"Never overwrite" made every experiment safe to repeat.</li>
+        <li>A generated image is rarely right at once. Tools to fix it by hand saved more time than better prompts.</li>
+      </ul>
+    </div>
+    <div>
+      <p><b>Next</b></p>
+      <ul>
+        <li>Run the paid correction pass once.</li>
+        <li>Finish the second book: cover, upscaling, print files; use it as the held-out set that Option A is missing.</li>
+        <li>Teach the pose agent the poses of the second book.</li>
+        <li>Bring moved backdrop objects back into the book file.</li>
+        <li>Start the same workflow from the internal area of the website. The track with checkpoints and an image limit is built, so far with mock providers only.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note" style="margin-top:1.5em">The numbers of the harness and of the image check are in <a href="index.html">Option A</a>.</p>
+  <span class="no">11</span>
+</section>
+
+<script>
+  // Arrow keys and page keys move one slide at a time.
+  document.addEventListener("keydown", function (e) {
+    var step = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, " ": 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    var slides = Array.prototype.slice.call(document.querySelectorAll("section"));
+    var now = Math.round(window.scrollY / window.innerHeight);
+    var next = Math.max(0, Math.min(slides.length - 1, now + step));
+    slides[next].scrollIntoView();
+  });
+</script>
+</body>
+</html>

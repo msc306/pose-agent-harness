@@ -201,6 +201,18 @@ The eight runs with traces in `docs/traces/` needed 7,400 to 28,800 input and 27
   - The model's message and its token count are saved in two steps, not one; a crash exactly between them loses the count of one request, not the message.
   - Dependencies are not pinned, and the commands in this file are written for Windows.
 
+## In use: the whole book workflow (shown, not graded)
+
+This repository is the graded project. Outside of it, the same pose agent already works as one step of the real book production. That part is shown in the presentation but is not part of the submission, because its code lives in the private production repository and is not measured the way the agent is.
+
+- **One start file for eleven steps,** from the topic to the two print files: topic, scene plan, generate poses, check poses (this agent), backdrops, split backdrops into movable objects, edit, lay out, cover, upscale, print. `python buch.py <project>` shows the state of each step, proposes the next one and names the cost before anything is paid.
+- **Agent or fixed script.** Only the pose step uses the agent loop with a model deciding the next action. The other steps are fixed scripts or graphical ComfyUI workflows, with a person approving at the hand-over points. This is on purpose: their order never changes, so a model choosing it would add cost and risk without adding anything.
+- **The harness is reused unchanged.** The book workflow imports it as a library; nothing in `harness/` knows about books, and nothing was changed for this use.
+- **What has run.** Book 1 (`ml-sparen-01`) went all the way to the print PDFs (30 inside pages and a cover, margins checked on the finished files). On its 23 pose images the image check passed 21 and flagged 2 for the hands; both were false alarms (these numbers come from the book's own log, not from `evals/results`). Book 2 (`ml-fahrrad-01`) has its texts, scene plan, figures, backdrops and 14 laid-out double pages; cover, upscaling and print files are still open.
+- **What has not run:** a paid correction pass by the agent inside the book workflow, a task set and a comparison against a simple loop for the whole workflow, and a run by anybody other than the author.
+
+Slides: [`presentation/index.html`](presentation/index.html) (this project) and [`presentation/option-b.html`](presentation/option-b.html) (the whole book workflow). Open them in a browser and use the arrow keys.
+
 ## Deployment and operation
 
 - **Where it runs.** On one machine, started by hand: the command line or the Streamlit page. Nothing is hosted. That fits the job: the image source is a ComfyUI on the same machine, and every result waits for one person.
