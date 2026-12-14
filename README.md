@@ -193,7 +193,7 @@ The eight runs with traces in `docs/traces/` needed 7,400 to 28,800 input and 27
 - The image check missed no fault with the chosen model and prompt, but on 58 cases of one book, with 2 false alarms (6 with the mirror rule), without a held-out set and with a single faulty-hands image (see evaluation 2). The human approval stays the safeguard that counts.
 - The recordings contain no real direction fault (the two that were rated as such turned out to be rating errors), so the repair by mirroring is tested on a constructed fault: the recorded image is delivered mirrored and marked as such.
 - The live image path (ComfyUI) has run three times (see evaluation 3); all numbers in evaluations 1 and 2 come from recorded images. In the live run the check rejected two usable back views.
-- One figure per run. A page with two figures is two runs; placing the figures into the page (and checking that the book's gutter stays free) is an optional further step, see `PLAN.md`.
+- One figure per run. A page with two figures is two runs; placing the figures into the page (and checking that the book's gutter stays free) is an optional further step.
 - The image check judges direction and hands (the model) and whether the figure is cut off (code), not likeness to the reference drawing. An almost frontal figure can come out as "unclear" and then needs a person.
 - Known gaps in the code, found in review and left as they are:
   - On the live path a crash between ordering an image and downloading it pays for that image twice: the order number is not saved. The recorded path is covered by two crash tasks; the ComfyUI client has no test.
@@ -232,4 +232,4 @@ Slides: [`presentation/index.html`](presentation/index.html) (this project) and 
 
 ## How it was built
 
-Built with Claude Code. `CLAUDE.md` holds the working rules for the coding agent (structure, test commands, what must not be changed); the plan and its status are in `PLAN.md`.
+Built with Claude Code.
