@@ -211,7 +211,7 @@ This repository is the graded project. Outside of it, the same pose agent alread
 - **What has run.** Book 1 (`ml-sparen-01`) went all the way to the print PDFs (30 inside pages and a cover, margins checked on the finished files). On its 23 pose images the image check passed 21 and flagged 2 for the hands; both were false alarms (these numbers come from the book's own log, not from `evals/results`). Book 2 (`ml-fahrrad-01`) has its texts, scene plan, figures, backdrops and 14 laid-out double pages; cover, upscaling and print files are still open.
 - **What has not run:** a paid correction pass by the agent inside the book workflow, a task set and a comparison against a simple loop for the whole workflow, and a run by anybody other than the author.
 
-Slides: [`presentation/index.html`](presentation/index.html) (this project) and [`presentation/option-b.html`](presentation/option-b.html) (the whole book workflow). Open them in a browser and use the arrow keys.
+Slides: [`presentation/index.html`](presentation/index.html) (this project) and [`presentation/option-b.html`](presentation/option-b.html) (the whole book workflow). Open them in a browser and use the arrow keys. Speaker notes: [`presentation/speaker-notes.md`](presentation/speaker-notes.md) and [`presentation/speaker-notes-option-b.md`](presentation/speaker-notes-option-b.md).
 
 ## Deployment and operation
 
